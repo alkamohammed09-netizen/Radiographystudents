@@ -1,0 +1,2710 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بوابة جامعة دمشق</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #0F3D5E;
+      --primary-light: #1A5A86;
+      --gold: #C89B3C;
+      --bg: #F4F7FA;
+      --outer-bg: #E8EEF5;
+      --surface: #FFFFFF;
+      --surface-subtle: #F8FAFC;
+      --surface-muted: #F1F5F9;
+      --text: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --nav-bg: rgba(255, 255, 255, 0.98);
+      --qr-bg: #FFFFFF;
+      --card-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+      --shell-shadow: 0 14px 42px rgba(15, 61, 94, 0.11);
+    }
+    html[data-theme="dark"] {
+      --primary: #38BDF8;
+      --primary-light: #0284C7;
+      --gold: #EAB308;
+      --bg: #070D19;
+      --outer-bg: #040811;
+      --surface: #101A2E;
+      --surface-subtle: #16233D;
+      --surface-muted: #1E2F50;
+      --text: #F1F5F9;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --border: #233554;
+      --nav-bg: rgba(16, 26, 46, 0.96);
+      --qr-bg: #0B1324;
+      --card-shadow: 0 8px 26px rgba(0, 0, 0, 0.4);
+      --shell-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .ltr-num {
+      font-family: 'Inter', 'Cairo', sans-serif;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: var(--shell-shadow);
+    }
+
+    @media (min-width: 768px) {
+      body { padding: 20px 0; background: var(--outer-bg); }
+      .app-shell {
+        min-height: calc(100vh - 40px);
+        max-height: 920px;
+        border-radius: 30px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+      }
+    }
+
+    .header-grad {
+      background: linear-gradient(135deg, #0B2E48 0%, #0F3D5E 58%, #1C6291 100%);
+    }
+    html[data-theme="dark"] .header-grad {
+      background: linear-gradient(135deg, #050C17 0%, #0B2236 58%, #123959 100%);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--card-shadow);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .field-input {
+      background-color: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .field-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 61, 94, 0.1);
+    }
+    html[data-theme="dark"] .field-input:focus {
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+    }
+
+    .surface-row {
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .auth-switcher { background-color: var(--surface-muted); }
+    .auth-tab-active {
+      background-color: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+    .auth-tab-idle { background-color: transparent; color: var(--text-muted); }
+
+    html[data-theme="dark"] .bg-white { background-color: var(--surface) !important; }
+    html[data-theme="dark"] .bg-slate-50 { background-color: var(--surface-subtle) !important; }
+    html[data-theme="dark"] .bg-slate-100 { background-color: var(--surface-muted) !important; }
+    html[data-theme="dark"] .bg-slate-200 { background-color: #263859 !important; }
+    html[data-theme="dark"] .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.14) !important; }
+    html[data-theme="dark"] .bg-rose-50 { background-color: rgba(244, 63, 94, 0.14) !important; }
+    html[data-theme="dark"] .border-slate-300,
+    html[data-theme="dark"] .border-slate-200,
+    html[data-theme="dark"] .border-slate-100 { border-color: var(--border) !important; }
+    html[data-theme="dark"] .text-slate-900,
+    html[data-theme="dark"] .text-slate-800 { color: var(--text) !important; }
+    html[data-theme="dark"] .text-slate-700,
+    html[data-theme="dark"] .text-slate-600 { color: var(--text-secondary) !important; }
+    html[data-theme="dark"] .text-slate-500,
+    html[data-theme="dark"] .text-slate-400 { color: var(--text-muted) !important; }
+    html[data-theme="dark"] .text-emerald-700,
+    html[data-theme="dark"] .text-emerald-900 { color: #6EE7B7 !important; }
+    html[data-theme="dark"] .text-rose-700 { color: #FDA4AF !important; }
+    html[data-theme="dark"] .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: var(--border) !important; }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #134A72 0%, #0F3D5E 100%);
+      color: #FFFFFF;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+    html[data-theme="dark"] .btn-primary {
+      background: linear-gradient(180deg, #0284C7 0%, #0369A1 100%);
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .qr-frame {
+      background: #FFFFFF;
+      border: 3px solid var(--primary);
+      border-radius: 22px;
+      padding: 16px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 12px 26px rgba(15, 61, 94, 0.12);
+    }
+
+    .progress-bar-fill { transition: width 0.25s linear; }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      max-width: 92vw;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .hidden { display: none !important; }
+    .nav-btn { position: relative; color: var(--text-muted); }
+    .nav-btn.active { color: var(--primary); }
+    .nav-btn.active .nav-dot { background: var(--gold); width: 22px; }
+    .nav-dot { height: 3px; width: 0; border-radius: 99px; transition: width 0.2s ease; margin: 3px auto 0; }
+
+    .nav-badge {
+      position: absolute;
+      top: 2px;
+      right: 50%;
+      transform: translateX(18px);
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 99px;
+      background: #E11D48;
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 17px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(225, 29, 72, 0.45);
+    }
+    .nav-badge-gold {
+      background: #C89B3C;
+      color: #0B2D47;
+      box-shadow: 0 2px 6px rgba(200, 155, 60, 0.4);
+    }
+
+    .bottom-nav-shell {
+      position: sticky;
+      bottom: 0;
+      width: 100%;
+      z-index: 30;
+      background: var(--nav-bg);
+      border-top: 1px solid var(--border);
+    }
+
+    #printArea { display: none; }
+
+    @media print {
+      @page { size: A4 landscape; margin: 8mm; }
+      body {
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        min-height: auto !important;
+      }
+      .app-shell, #toast, .modal-backdrop { display: none !important; }
+      #printArea {
+        display: block !important;
+        direction: rtl;
+        font-family: 'Cairo', 'Inter', sans-serif;
+        color: #0F172A;
+        margin: 0;
+        padding: 0;
+      }
+      .print-sheet {
+        page-break-after: always;
+        break-after: page;
+        margin: 0;
+        padding: 0;
+      }
+      .print-sheet:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .print-header {
+        border-bottom: 2px solid #0F3D5E;
+        padding-bottom: 5px;
+        margin-bottom: 6px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+      }
+      .print-table {
+        width: auto;
+        border-collapse: collapse;
+        border-spacing: 0;
+        table-layout: fixed;
+        font-size: 10px;
+        line-height: 1.2;
+        margin: 0;
+      }
+      .print-table th, .print-table td {
+        border: 1px solid #0F172A;
+        padding: 2px 3px;
+        margin: 0;
+        text-align: center;
+        vertical-align: middle;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .print-table th {
+        background: #0F3D5E;
+        color: #FFFFFF;
+        font-weight: 700;
+      }
+      .print-table tr:nth-child(even) td { background: #F8FAFC; }
+      .print-meta { font-size: 10.5px; color: #334155; margin: 0 0 6px 0; }
+    }
+  </style>
+</head>
+<body>
+  <div id="printArea" aria-hidden="true"></div>
+
+  <div id="toast" class="toast rounded-2xl px-4 py-3 text-sm font-semibold shadow-xl text-white flex items-center gap-2">
+    <span id="toastIcon">●</span>
+    <span id="toastText"></span>
+  </div>
+
+  <div class="app-shell">
+    <!-- ======================= INITIAL SETUP SCREEN ======================= -->
+    <div id="setupScreen" class="hidden flex-1 flex flex-col overflow-y-auto">
+      <div class="header-grad text-white px-6 pt-9 pb-11 rounded-b-[32px] relative overflow-hidden">
+        <button type="button" data-theme-toggle onclick="toggleThemeMode()" title="تبديل الوضع الليلي/النهاري"
+          class="theme-toggle-btn absolute top-4 left-4 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold flex items-center gap-1.5 transition">
+          <span class="theme-icon">🌙</span>
+          <span class="theme-label">ليلي</span>
+        </button>
+        <div class="relative z-10 flex items-center gap-3.5 mb-3">
+          <div class="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-xl font-extrabold text-[#F5D992] shrink-0">د</div>
+          <div>
+            <h1 class="text-xl font-extrabold leading-tight">إعداد بوابة جامعة دمشق</h1>
+            <p class="text-xs text-sky-100/90 mt-0.5">التهيئة الأولى • بوابة التشخيص والعلاج الشعاعي</p>
+          </div>
+        </div>
+        <p class="relative z-10 text-xs sm:text-sm text-sky-50/90 leading-relaxed">
+          أنشئ حساب الإدارة الأول بالاسم الثلاثي لتفعيل البوابة.
+        </p>
+      </div>
+
+      <div class="px-5 -mt-6 relative z-20 flex-1 flex flex-col pb-8">
+        <form onsubmit="handleInitialSetup(event)" class="card p-5 space-y-3.5">
+          <div>
+            <label for="setupId" class="block text-xs font-bold text-slate-700 mb-1.5">الرقم الجامعي</label>
+            <input id="setupId" type="text" required minlength="7" placeholder="7 خانات على الأقل"
+              class="field-input ltr-num w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold text-right" />
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label for="setupFirstName" class="block text-xs font-bold text-slate-700 mb-1.5">الاسم</label>
+              <input id="setupFirstName" type="text" required oninput="enforceArabicInput(this)" placeholder="محمد"
+                class="field-input w-full px-2.5 py-2.5 rounded-xl text-sm" />
+            </div>
+            <div>
+              <label for="setupFatherName" class="block text-xs font-bold text-slate-700 mb-1.5">اسم الأب</label>
+              <input id="setupFatherName" type="text" required oninput="enforceArabicInput(this)" placeholder="أحمد"
+                class="field-input w-full px-2.5 py-2.5 rounded-xl text-sm" />
+            </div>
+            <div>
+              <label for="setupLastName" class="block text-xs font-bold text-slate-700 mb-1.5">الكنية</label>
+              <input id="setupLastName" type="text" required oninput="enforceArabicInput(this)" placeholder="الخالد"
+                class="field-input w-full px-2.5 py-2.5 rounded-xl text-sm" />
+            </div>
+          </div>
+          <div>
+            <label for="setupFaculty" class="block text-xs font-bold text-slate-700 mb-1.5">القسم</label>
+            <select id="setupFaculty" required class="field-input w-full px-3.5 py-2.5 rounded-xl text-sm"></select>
+          </div>
+          <div>
+            <label for="setupPass" class="block text-xs font-bold text-slate-700 mb-1.5">كلمة السر</label>
+            <input id="setupPass" type="password" required minlength="4" placeholder="4 أحرف أو أرقام على الأقل"
+              class="field-input ltr-num w-full px-3.5 py-2.5 rounded-xl text-sm text-right" />
+          </div>
+          <button type="submit" class="btn-primary w-full py-3 rounded-xl font-bold text-sm shadow-md mt-1">
+            تفعيل الحساب
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ======================= LOGIN SCREEN ======================= -->
+    <div id="loginScreen" class="hidden flex-1 flex flex-col overflow-y-auto">
+      <div class="header-grad text-white px-6 pt-9 pb-11 rounded-b-[32px] relative overflow-hidden">
+        <button type="button" data-theme-toggle onclick="toggleThemeMode()" title="تبديل الوضع الليلي/النهاري"
+          class="theme-toggle-btn absolute top-4 left-4 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold flex items-center gap-1.5 transition">
+          <span class="theme-icon">🌙</span>
+          <span class="theme-label">ليلي</span>
+        </button>
+        <div class="relative z-10 flex items-center gap-3.5 mb-3">
+          <div class="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-xl font-extrabold text-[#F5D992] shrink-0">د</div>
+          <div>
+            <h1 class="text-xl font-extrabold leading-tight">بوابة جامعة دمشق</h1>
+            <p class="text-xs text-sky-100/90 mt-0.5">المنصة الأكاديمية الموحّدة</p>
+          </div>
+        </div>
+        <p class="relative z-10 text-xs sm:text-sm text-sky-50/90 leading-relaxed">
+          سجّل دخولك بالرقم الجامعي وكلمة السر، أو أرسل طلب تفعيل بالاسم الثلاثي.
+        </p>
+      </div>
+
+      <div class="px-5 -mt-6 relative z-20 flex-1 flex flex-col pb-8">
+        <div class="card p-5">
+          <div id="authSwitcher" class="auth-switcher flex p-1 rounded-xl mb-5 text-sm font-semibold">
+            <button id="tabLoginBtn" type="button" onclick="switchAuthTab('login')" class="auth-tab-active flex-1 py-2 rounded-lg transition">
+              تسجيل الدخول
+            </button>
+            <button id="tabActivateBtn" type="button" onclick="switchAuthTab('activate')" class="auth-tab-idle flex-1 py-2 rounded-lg transition">
+              طلب تفعيل
+            </button>
+          </div>
+
+          <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+            <div>
+              <label for="loginId" class="block text-xs font-bold text-slate-700 mb-1.5">الرقم الجامعي</label>
+              <input id="loginId" type="text" required minlength="7"
+                class="field-input ltr-num w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold text-right"
+                placeholder="أدخل رقمك الجامعي (7 خانات على الأقل)" />
+            </div>
+            <div>
+              <label for="loginPassword" class="block text-xs font-bold text-slate-700 mb-1.5">كلمة السر</label>
+              <input id="loginPassword" type="password" required
+                class="field-input ltr-num w-full px-3.5 py-2.5 rounded-xl text-sm text-right"
+                placeholder="أدخل كلمة السر" />
+            </div>
+            <button type="submit" class="btn-primary w-full py-3 rounded-xl font-bold text-sm shadow-md">
+              دخول إلى البوابة
+            </button>
+          </form>
+
+          <form id="activateForm" onsubmit="handleActivate(event)" class="space-y-3.5 hidden">
+            <div>
+              <label for="actId" class="block text-xs font-bold text-slate-700 mb-1">الرقم الجامعي</label>
+              <input id="actId" type="text" required minlength="7" placeholder="7 خانات على الأقل"
+                class="field-input ltr-num w-full px-3.5 py-2.5 rounded-xl text-sm text-right" />
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label for="actFirstName" class="block text-xs font-bold text-slate-700 mb-1">الاسم</label>
+                <input id="actFirstName" type="text" required oninput="enforceArabicInput(this)" placeholder="محمد"
+                  class="field-input w-full px-2.5 py-2.5 rounded-xl text-sm" />
+              </div>
+              <div>
+                <label for="actFatherName" class="block text-xs font-bold text-slate-700 mb-1">اسم الأب</label>
+                <input id="actFatherName" type="text" required oninput="enforceArabicInput(this)" placeholder="أحمد"
+                  class="field-input w-full px-2.5 py-2.5 rounded-xl text-sm" />
+              </div>
+              <div>
+                <label for="actLastName" class="block text-xs font-bold text-slate-700 mb-1">الكنية</label>
+                <input id="actLastName" type="text" required oninput="enforceArabicInput(this)" placeholder="الخالد"
+                  class="field-input w-full px-2.5 py-2.5 rounded-xl text-sm" />
+              </div>
+            </div>
+            <div>
+              <label for="actFaculty" class="block text-xs font-bold text-slate-700 mb-1">القسم</label>
+              <select id="actFaculty" required class="field-input w-full px-3.5 py-2.5 rounded-xl text-sm"></select>
+            </div>
+            <div>
+              <label for="actPass" class="block text-xs font-bold text-slate-700 mb-1">كلمة سر جديدة</label>
+              <input id="actPass" type="password" required minlength="4" placeholder="4 أحرف أو أرقام على الأقل"
+                class="field-input ltr-num w-full px-3.5 py-2.5 rounded-xl text-sm" />
+            </div>
+            <button type="submit" class="btn-primary w-full py-3 rounded-xl font-bold text-sm">
+              إرسال طلب التفعيل
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================= MAIN APP SHELL ======================= -->
+    <div id="mainApp" class="hidden flex-1 flex flex-col min-h-0">
+      <div id="impersonationBanner" class="hidden bg-amber-400 text-slate-950 px-4 py-2 text-xs font-extrabold flex items-center justify-between gap-2 shrink-0">
+        <span id="impersonationText" class="truncate"></span>
+        <button type="button" onclick="returnToAdminSession()" class="px-2.5 py-1 rounded-lg bg-slate-950 text-white text-[11px] shrink-0">
+          العودة للحساب الأساسي
+        </button>
+      </div>
+
+      <header class="header-grad text-white px-4 pt-3.5 pb-3 sticky top-0 z-30 shadow-md shrink-0">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="userAvatar" class="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-[#F5D992] shrink-0">—</div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <h2 id="headerUserName" class="text-sm font-extrabold truncate"></h2>
+                <span id="headerRoleBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#C89B3C]/25 text-[#FCE8B3] border border-[#C89B3C]/40"></span>
+              </div>
+              <p id="headerUserFaculty" class="text-[11px] text-sky-100/90 truncate mt-0.5"></p>
+              <p id="headerUserId" class="text-[10px] text-sky-100/75 ltr-num truncate leading-tight"></p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-theme-toggle onclick="toggleThemeMode()" title="تبديل الوضع الليلي/النهاري"
+              class="theme-toggle-btn h-9 px-2.5 rounded-xl bg-white/15 hover:bg-white/25 flex items-center gap-1 text-xs font-bold transition">
+              <span class="theme-icon">🌙</span>
+              <span class="theme-label hidden sm:inline">ليلي</span>
+            </button>
+            <button type="button" onclick="openDigitalCard()" title="QR الحساب والبطاقة"
+              class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-base transition">🪪</button>
+            <button type="button" onclick="logout()" title="تسجيل الخروج"
+              class="px-2.5 h-9 rounded-xl bg-white/10 hover:bg-rose-500/85 text-xs font-bold transition">خروج</button>
+          </div>
+        </div>
+
+        <div id="adminRoleSwitcher" class="hidden mt-3 pt-2.5 border-t border-white/15">
+          <div class="flex items-center justify-between text-[10px] text-sky-100/80 mb-1.5 font-bold">
+            <span>معاينة الواجهات:</span>
+            <span id="adminViewingLabel" class="text-[#FCE8B3]"></span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 text-[11px] font-bold">
+            <button type="button" data-role-switch="admin" onclick="adminSwitchRoleView('admin')" class="admin-role-btn py-1.5 rounded-lg bg-white text-[#0B2D47] shadow transition">🛡️ إدارة</button>
+            <button type="button" data-role-switch="coordinator" onclick="adminSwitchRoleView('coordinator')" class="admin-role-btn py-1.5 rounded-lg bg-white/15 text-white hover:bg-white/25 transition">🗂️ تنسيق</button>
+            <button type="button" data-role-switch="student" onclick="adminSwitchRoleView('student')" class="admin-role-btn py-1.5 rounded-lg bg-white/15 text-white hover:bg-white/25 transition">🎓 طالب</button>
+          </div>
+        </div>
+      </header>
+
+      <main id="appContent" class="flex-1 px-4 py-4 pb-6 space-y-3.5 overflow-y-auto"></main>
+
+      <nav id="bottomNav" class="bottom-nav-shell backdrop-blur px-2 py-2 flex items-center justify-around shrink-0"></nav>
+    </div>
+  </div>
+
+  <!-- ======================= DIGITAL ID MODAL ======================= -->
+  <div id="digitalCardModal" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event, 'digitalCardModal')">
+    <div class="card w-full max-w-xs overflow-hidden shadow-2xl">
+      <div class="header-grad text-white p-5 text-center relative">
+        <button type="button" onclick="closeModal('digitalCardModal')" class="absolute top-3 left-3 w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 text-xs font-bold">✕</button>
+        <div class="text-[11px] text-[#FCE8B3] font-bold tracking-wide mb-1">الجمهورية العربية السورية • جامعة دمشق</div>
+        <h3 class="text-base font-extrabold">QR الحساب والبطاقة الرقمية</h3>
+      </div>
+      <div class="p-5 text-center">
+        <div id="cardAvatar" class="w-14 h-14 rounded-2xl surface-row mx-auto mb-2.5 flex items-center justify-center text-xl font-extrabold text-[#0F3D5E]">—</div>
+        <h4 id="cardName" class="text-base font-extrabold text-slate-900"></h4>
+        <p id="cardFaculty" class="text-xs text-slate-500 mt-0.5"></p>
+        <div class="mt-3 py-2 px-3 rounded-xl surface-row">
+          <div class="text-[10px] text-slate-500 font-semibold">الرقم الجامعي</div>
+          <div id="cardId" class="text-lg font-extrabold text-[#0F3D5E] ltr-num"></div>
+        </div>
+        <div class="mt-3 flex flex-col items-center">
+          <canvas id="idCardQrCanvas" width="144" height="144" class="rounded-xl border border-slate-200"></canvas>
+          <span id="cardQrCodeLabel" class="ltr-num text-[10px] font-bold text-slate-500 mt-1.5"></span>
+        </div>
+        <p class="text-[11px] text-emerald-700 font-semibold mt-2">✓ رمز QR خاص بحسابك</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= TOMORROW LECTURE MODAL ======================= -->
+  <div id="tomorrowLectureModal" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event, 'tomorrowLectureModal')">
+    <form onsubmit="sendTomorrowLectureNotice(event)" class="card w-full max-w-sm overflow-hidden shadow-2xl">
+      <div class="header-grad text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-extrabold">إرسال تنبيه الغد</h3>
+          <p class="text-[10px] text-sky-100/85 mt-0.5">اختر المادة واكتب القاعة والتوقيت</p>
+        </div>
+        <button type="button" onclick="closeModal('tomorrowLectureModal')" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 text-xs font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div>
+          <label for="tmCourseId" class="block text-xs font-bold text-slate-700 mb-1">المادة</label>
+          <select id="tmCourseId" required class="field-input w-full px-3 py-2.5 rounded-xl text-xs"></select>
+        </div>
+        <div>
+          <label for="tmRoom" class="block text-xs font-bold text-slate-700 mb-1">القاعة / المدرج</label>
+          <input id="tmRoom" type="text" required placeholder="مثال: المدرج الكبير أو مخبر 3"
+            class="field-input w-full px-3 py-2.5 rounded-xl text-xs" />
+        </div>
+        <div>
+          <label for="tmNote" class="block text-xs font-bold text-slate-700 mb-1">التوقيت / ملاحظة (اختياري)</label>
+          <input id="tmNote" type="text" placeholder="مثال: الساعة 9:00 صباحاً"
+            class="field-input w-full px-3 py-2.5 rounded-xl text-xs" />
+        </div>
+        <button type="submit" class="btn-primary w-full py-2.5 rounded-xl text-xs font-bold">
+          إرسال التنبيه للطلاب
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ======================= CAMERA PERMISSION MODAL ======================= -->
+  <div id="cameraPermissionModal" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event, 'cameraPermissionModal')">
+    <div class="card w-full max-w-sm overflow-hidden shadow-2xl">
+      <div class="header-grad text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-extrabold">إذن الكاميرا مرفوض</h3>
+          <p class="text-[10px] text-sky-100/85 mt-0.5">لتصوير رمز الحضور QR، فعّل إذن الكاميرا للموقع</p>
+        </div>
+        <button type="button" onclick="closeModal('cameraPermissionModal')" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 text-xs font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs text-slate-700 leading-relaxed">
+        <div class="surface-row p-3 rounded-xl space-y-1.5">
+          <div class="font-extrabold text-slate-900">طريقة إعادة تفعيل الكاميرا:</div>
+          <div>1. اضغط على أيقونة <strong class="text-[#0F3D5E]">القفل أو الإعدادات</strong> بجانب رابط الموقع في أعلى المتصفح.</div>
+          <div>2. اختر <strong>الأذونات (Permissions)</strong> ← <strong>الكاميرا (Camera)</strong>.</div>
+          <div>3. بدّل الخيار إلى <strong>سماح (Allow)</strong> ثم اضغط «إعادة المحاولة» بالأسفل.</div>
+        </div>
+        <p class="text-[11px] text-slate-500">ملاحظة: المتصفح يمنع إظهار نافذة الطلب التلقائية مرة أخرى بعد الرفض لحماية الخصوصية، لذا يلزم تفعيلها من الإعدادات.</p>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeModal('cameraPermissionModal'); startQrCamera();" class="btn-primary flex-1 py-2.5 rounded-xl text-xs font-bold">
+            🔄 إعادة المحاولة
+          </button>
+          <button type="button" onclick="closeModal('cameraPermissionModal')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">
+            إغلاق
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== إعداد Firebase (ألصق مفاتيح مشروعك هنا) ====================
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDbAIohmkv9hJVN_TJwKQRS4dlQr0RJ-wI",
+      authDomain: "healthscience-4b6d4.firebaseapp.com",
+      databaseURL: "https://healthscience-4b6d4-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "healthscience-4b6d4",
+      storageBucket: "healthscience-4b6d4.firebasestorage.app",
+      messagingSenderId: "669660111754",
+      appId: "1:669660111754:web:67c5f3af347f321bb2de73",
+      measurementId: "G-8LJK2KMTKW"
+    };
+    const FIRESTORE_COLLECTION = 'portals';
+    const FIRESTORE_DOC_ID = 'damascus_radiology_main';
+    const LOCAL_SESSION_KEY = 'du_session_local_v1';
+
+    function isFirebaseConfigured() {
+      return Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL && typeof firebase !== 'undefined');
+    }
+
+    let fbRef = null;
+    let isRemoteUpdating = false;
+
+    const STORAGE_KEY = 'du_portal_prod_v6';
+    const THEME_STORAGE_KEY = 'du_portal_theme_v1';
+    const FRESH_BOOT_FLAG = 'du_portal_fresh_boot_v10';
+    const QR_INTERVAL_SEC = 8;
+    const MAX_COORDINATOR_SLOTS = 3;
+    const MIN_ID_LENGTH = 7;
+
+    const DEPARTMENT_OPTIONS = ['التشخيص والعلاج الشعاعي'];
+
+    (function ensureFreshFirstOpen() {
+      if (isFirebaseConfigured()) return;
+      try {
+        if (!localStorage.getItem(FRESH_BOOT_FLAG)) {
+          localStorage.removeItem(STORAGE_KEY);
+          localStorage.setItem(FRESH_BOOT_FLAG, '1');
+        }
+      } catch (e) {}
+    })();
+
+    function getSavedTheme() {
+      try {
+        return localStorage.getItem(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light';
+      } catch (e) {
+        return 'light';
+      }
+    }
+
+    function applyThemeMode(mode) {
+      const theme = mode === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+      try { localStorage.setItem(THEME_STORAGE_KEY, theme); } catch (e) {}
+
+      document.querySelectorAll('.theme-toggle-btn').forEach(btn => {
+        const icon = btn.querySelector('.theme-icon');
+        const label = btn.querySelector('.theme-label');
+        if (theme === 'dark') {
+          if (icon) icon.textContent = '☀️';
+          if (label) label.textContent = 'نهاري';
+          btn.title = 'التبديل إلى الوضع النهاري';
+        } else {
+          if (icon) icon.textContent = '🌙';
+          if (label) label.textContent = 'ليلي';
+          btn.title = 'التبديل إلى الوضع الليلي';
+        }
+      });
+
+      const liveCanvas = document.getElementById('liveQrCanvas');
+      if (liveCanvas && state && state.qrSession && state.qrSession.active) {
+        drawVisualQR(liveCanvas, `DU|${state.qrSession.courseId}|${state.qrSession.token}`);
+      }
+      const cardModal = document.getElementById('digitalCardModal');
+      if (cardModal && !cardModal.classList.contains('hidden')) {
+        const user = getActualUser();
+        if (user) drawVisualQR(document.getElementById('idCardQrCanvas'), `DU-ACC|${user.id}|${user.role}`);
+      }
+    }
+
+    function toggleThemeMode() {
+      const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      const next = current === 'dark' ? 'light' : 'dark';
+      applyThemeMode(next);
+      showToast(next === 'dark' ? 'تم تفعيل الوضع الليلي' : 'تم تفعيل الوضع النهاري', 'info');
+    }
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function enforceArabicInput(input) {
+      if (!input) return;
+      const cleaned = input.value.replace(/[^\u0600-\u06FF\s]/g, '').replace(/\s{2,}/g, ' ');
+      if (cleaned !== input.value) input.value = cleaned;
+    }
+
+    function isTripleArabicName(name) {
+      const trimmed = String(name ?? '').trim();
+      if (!/^[\u0600-\u06FF\s]+$/.test(trimmed)) return false;
+      const parts = trimmed.split(/\s+/).filter(Boolean);
+      return parts.length >= 3 && parts.every(p => p.length >= 2);
+    }
+
+    function isArabicNamePart(val) {
+      const trimmed = String(val ?? '').trim();
+      return trimmed.length >= 2 && /^[\u0600-\u06FF\s]+$/.test(trimmed);
+    }
+
+    function splitTripleName(userOrName) {
+      if (userOrName && typeof userOrName === 'object') {
+        const hasExplicit = userOrName.firstName || userOrName.fatherName || userOrName.lastName;
+        if (hasExplicit) {
+          return {
+            first: String(userOrName.firstName || '').trim(),
+            father: String(userOrName.fatherName || '').trim(),
+            last: String(userOrName.lastName || '').trim()
+          };
+        }
+        return splitTripleName(userOrName.name || '');
+      }
+      const parts = String(userOrName ?? '').trim().split(/\s+/).filter(Boolean);
+      return {
+        first: parts[0] || '',
+        father: parts[1] || '',
+        last: parts.slice(2).join(' ') || ''
+      };
+    }
+
+    function compareMembersArabic(a, b) {
+      const pa = splitTripleName(a);
+      const pb = splitTripleName(b);
+      return pa.first.localeCompare(pb.first, 'ar')
+        || pa.father.localeCompare(pb.father, 'ar')
+        || pa.last.localeCompare(pb.last, 'ar');
+    }
+
+    function populateDepartmentSelects() {
+      ['setupFaculty', 'actFaculty', 'uFaculty'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const current = el.value;
+        el.innerHTML = DEPARTMENT_OPTIONS.map(dep => `<option value="${esc(dep)}">${esc(dep)}</option>`).join('');
+        if (current && DEPARTMENT_OPTIONS.includes(current)) el.value = current;
+      });
+    }
+
+    const ROLE_CONFIG = {
+      admin: {
+        label: 'إدارة',
+        defaultTab: 'home',
+        tabs: [
+          { id: 'home', icon: '📊', label: 'الحسابات' },
+          { id: 'qr', icon: '📡', label: 'جلسة QR' },
+          { id: 'approvals', icon: '✅', label: 'الطلبات' }
+        ]
+      },
+      coordinator: {
+        label: 'تنسيق',
+        defaultTab: 'overview',
+        tabs: [
+          { id: 'overview', icon: '🗂️', label: 'التنسيق' },
+          { id: 'qr', icon: '📡', label: 'كود الحضور' },
+          { id: 'announcements', icon: '📢', label: 'الإعلانات' },
+          { id: 'approvals', icon: '✅', label: 'الطلبات' }
+        ]
+      },
+      student: {
+        label: 'طالب',
+        defaultTab: 'home',
+        tabs: [
+          { id: 'home', icon: '🏠', label: 'الرئيسية' },
+          { id: 'materials', icon: '📚', label: 'المواد' },
+          { id: 'qr', icon: '📷', label: 'حضور QR' },
+          { id: 'schedule', icon: '🗓️', label: 'الجدول' }
+        ]
+      }
+    };
+
+    function getOrCreateDeviceId() {
+      try {
+        let id = localStorage.getItem('du_device_id');
+        if (!id) {
+          id = 'DEV-' + Math.random().toString(36).substring(2, 6).toUpperCase() + '-' + Math.floor(100 + Math.random() * 900);
+          localStorage.setItem('du_device_id', id);
+        }
+        return id;
+      } catch (e) {
+        return 'DEV-WEB-001';
+      }
+    }
+
+    const DEVICE_ID = getOrCreateDeviceId();
+
+    function isValidUniversityId(id) {
+      return typeof id === 'string' && id.trim().length >= MIN_ID_LENGTH;
+    }
+
+    const emptyState = {
+      setupCompleted: false,
+      adminSlot: { id: null, deviceId: null },
+      coordinatorSlots: [],
+      currentUser: null,
+      adminImpersonatingId: null,
+      activeRoleView: null,
+      activeTab: 'home',
+      courses: [],
+      materials: [],
+      schedule: [],
+      announcements: [],
+      lectureSessions: [],
+      attendanceLogs: [],
+      auditLogs: [],
+      users: {},
+      pendingAccounts: [],
+      qrSession: {
+        active: false,
+        sessionId: '',
+        courseId: '',
+        courseName: '',
+        room: '',
+        startedAt: '',
+        token: '',
+        prevToken: '',
+        expiresAt: 0,
+        attendees: [],
+        usedDevices: [],
+        recordedStudentIds: [],
+        blockedAttempts: 0
+      }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(emptyState));
+        const parsed = JSON.parse(raw);
+        const existingSlots = Array.isArray(parsed.coordinatorSlots) ? parsed.coordinatorSlots : [];
+        const maxKeep = Math.max(MAX_COORDINATOR_SLOTS, existingSlots.length);
+        const cleanedUsers = {};
+        Object.values(parsed.users || {}).forEach(u => {
+          if (u && u.role !== 'doctor') cleanedUsers[u.id] = u;
+        });
+        const mergedQr = { ...JSON.parse(JSON.stringify(emptyState.qrSession)), ...(parsed.qrSession || {}) };
+        mergedQr.usedDevices = Array.isArray(mergedQr.usedDevices) ? mergedQr.usedDevices : [];
+        mergedQr.recordedStudentIds = Array.isArray(mergedQr.recordedStudentIds) ? mergedQr.recordedStudentIds : [];
+        return {
+          ...JSON.parse(JSON.stringify(emptyState)),
+          ...parsed,
+          lectureSessions: Array.isArray(parsed.lectureSessions) ? parsed.lectureSessions : [],
+          attendanceLogs: Array.isArray(parsed.attendanceLogs) ? parsed.attendanceLogs : [],
+          auditLogs: Array.isArray(parsed.auditLogs) ? parsed.auditLogs : [],
+          adminSlot: { ...JSON.parse(JSON.stringify(emptyState.adminSlot)), ...(parsed.adminSlot || {}) },
+          coordinatorSlots: existingSlots.slice(0, maxKeep),
+          users: cleanedUsers,
+          qrSession: mergedQr
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(emptyState));
+      }
+    }
+
+    function getSharedStatePayload() {
+      return {
+        setupCompleted: Boolean(state.setupCompleted),
+        adminSlot: state.adminSlot || { id: null, deviceId: null },
+        coordinatorSlots: Array.isArray(state.coordinatorSlots) ? state.coordinatorSlots : [],
+        courses: Array.isArray(state.courses) ? state.courses : [],
+        materials: Array.isArray(state.materials) ? state.materials : [],
+        schedule: Array.isArray(state.schedule) ? state.schedule : [],
+        announcements: Array.isArray(state.announcements) ? state.announcements : [],
+        lectureSessions: Array.isArray(state.lectureSessions) ? state.lectureSessions : [],
+        attendanceLogs: Array.isArray(state.attendanceLogs) ? state.attendanceLogs : [],
+        auditLogs: Array.isArray(state.auditLogs) ? state.auditLogs : [],
+        users: state.users || {},
+        pendingAccounts: Array.isArray(state.pendingAccounts) ? state.pendingAccounts : [],
+        qrSession: state.qrSession || JSON.parse(JSON.stringify(emptyState.qrSession)),
+        updatedAt: Date.now()
+      };
+    }
+
+    function saveLocalSession() {
+      try {
+        localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify({
+          currentUser: state.currentUser || null,
+          adminImpersonatingId: state.adminImpersonatingId || null,
+          activeRoleView: state.activeRoleView || null,
+          activeTab: state.activeTab || 'home'
+        }));
+      } catch (e) {}
+    }
+
+    function loadLocalSession() {
+      try {
+        const raw = localStorage.getItem(LOCAL_SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveState() {
+      saveLocalSession();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (fbRef && !isRemoteUpdating) {
+        fbRef.set(getSharedStatePayload())
+          .catch(err => console.warn('Realtime DB sync error:', err));
+      }
+    }
+
+    let state = loadState();
+    let qrTimer = null;
+    const sessionFileUrls = {};
+
+    function getRealSessionUser() { return state.users[state.currentUser] || null; }
+    function getActualUser() {
+      if (state.adminImpersonatingId && state.users[state.adminImpersonatingId]) return state.users[state.adminImpersonatingId];
+      return getRealSessionUser();
+    }
+    function isRealAdminSession() {
+      const real = getRealSessionUser();
+      const isImpersonating = Boolean(state.adminImpersonatingId && state.users[state.adminImpersonatingId]);
+      return Boolean(real && real.role === 'admin' && !isImpersonating);
+    }
+    function findCoordinatorSlotByUser(userId) { return state.coordinatorSlots.find(s => s.userId === userId) || null; }
+    function findCoordinatorSlotByDevice(deviceId) { return state.coordinatorSlots.find(s => s.deviceId === deviceId) || null; }
+
+    function assertRole(allowedRoles) {
+      const realUser = getRealSessionUser();
+      const effectiveUser = getActualUser();
+      if (!realUser || !effectiveUser) {
+        showToast('غير مصرح لك بتنفيذ هذا الإجراء', 'error');
+        return false;
+      }
+      const isImpersonating = Boolean(state.adminImpersonatingId && state.users[state.adminImpersonatingId]);
+      const hasAccess = isImpersonating ? allowedRoles.includes(effectiveUser.role) : allowedRoles.includes(realUser.role);
+      if (!hasAccess) {
+        showToast('غير مصرح لك بتنفيذ هذا الإجراء', 'error');
+        return false;
+      }
+      if (realUser.role === 'coordinator') {
+        const slot = findCoordinatorSlotByUser(realUser.id);
+        if (slot && slot.deviceId !== DEVICE_ID) {
+          logout();
+          showToast('تم إغلاق الجلسة: الحساب مرتبط بجهاز آخر', 'error');
+          return false;
+        }
+      }
+      if (realUser.role === 'student' && realUser.deviceId && realUser.deviceId !== DEVICE_ID) {
+        logout();
+        showToast('تم إغلاق الجلسة: الحساب مرتبط بجهاز آخر', 'error');
+        return false;
+      }
+      return true;
+    }
+
+    function logAudit(action, details = '') {
+      const actor = getActualUser();
+      const real = getRealSessionUser();
+      const actorName = actor ? actor.name : (real ? real.name : 'النظام');
+      const actorRole = real ? (ROLE_CONFIG[real.role]?.label || real.role) : 'نظام';
+      if (!Array.isArray(state.auditLogs)) state.auditLogs = [];
+      state.auditLogs.unshift({
+        id: 'AUD-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        time: formatStampNow(),
+        action,
+        details: String(details || ''),
+        actor: actorName,
+        actorRole,
+        device: DEVICE_ID
+      });
+      if (state.auditLogs.length > 200) state.auditLogs = state.auditLogs.slice(0, 200);
+    }
+
+    function getEffectiveRoleView() {
+      const actual = getActualUser();
+      const real = getRealSessionUser();
+      if (!actual || !real) return null;
+      if (state.adminImpersonatingId && state.users[state.adminImpersonatingId]) return actual.role;
+      if (real.role === 'admin') return ROLE_CONFIG[state.activeRoleView] ? state.activeRoleView : 'admin';
+      return actual.role;
+    }
+
+    function isTabAllowedForRole(roleView, tabId) {
+      const cfg = ROLE_CONFIG[roleView];
+      return Boolean(cfg && cfg.tabs.some(t => t.id === tabId));
+    }
+
+    function syncRoleAndTab() {
+      const real = getRealSessionUser();
+      const actual = getActualUser();
+      if (!real || !actual) return;
+      if (state.adminImpersonatingId && state.users[state.adminImpersonatingId]) state.activeRoleView = actual.role;
+      else if (real.role !== 'admin') state.activeRoleView = real.role;
+      else if (!ROLE_CONFIG[state.activeRoleView]) state.activeRoleView = 'admin';
+      const roleView = getEffectiveRoleView();
+      if (!isTabAllowedForRole(roleView, state.activeTab)) state.activeTab = ROLE_CONFIG[roleView].defaultTab;
+    }
+
+    function showToast(msg, type = 'success') {
+      const el = document.getElementById('toast');
+      const icon = document.getElementById('toastIcon');
+      const text = document.getElementById('toastText');
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const colors = isDark
+        ? { success: 'bg-emerald-600', error: 'bg-rose-600', info: 'bg-sky-700', warning: 'bg-amber-600' }
+        : { success: 'bg-emerald-700', error: 'bg-rose-700', info: 'bg-[#0F3D5E]', warning: 'bg-amber-700' };
+      el.className = `toast show rounded-2xl px-4 py-3 text-sm font-semibold shadow-xl text-white flex items-center gap-2 ${colors[type] || colors.info}`;
+      icon.textContent = type === 'success' ? '✓' : type === 'error' ? '✕' : 'ℹ';
+      text.textContent = msg;
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function generateToken() { return Math.floor(100000 + Math.random() * 900000).toString(); }
+
+    function formatDateOnly() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatStampNow() {
+      const d = new Date();
+      const days = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+      return `${days[d.getDay()] || ''} ${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')} • ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function formatTimeNow() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function drawVisualQR(canvas, payload) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const size = canvas.width;
+      const text = String(payload || '');
+
+      // Always draw dark modules on pure white with quiet zone for reliable camera scanning
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, size, size);
+
+      if (typeof qrcode !== 'undefined') {
+        const qr = qrcode(0, 'M');
+        qr.addData(text);
+        qr.make();
+        const count = qr.getModuleCount();
+        const quiet = 3;
+        const totalModules = count + quiet * 2;
+        const cell = size / totalModules;
+        ctx.fillStyle = '#0F172A';
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (qr.isDark(r, c)) {
+              const x = Math.floor((c + quiet) * cell);
+              const y = Math.floor((r + quiet) * cell);
+              const w = Math.ceil((c + quiet + 1) * cell) - x;
+              const h = Math.ceil((r + quiet + 1) * cell) - y;
+              ctx.fillRect(x, y, w, h);
+            }
+          }
+        }
+        return;
+      }
+
+      // Offline fallback message if CDN couldn't load
+      ctx.fillStyle = '#0F172A';
+      ctx.font = 'bold 12px Cairo, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('يلزم الإنترنت لتوليد QR', size / 2, size / 2 - 6);
+      ctx.fillText('استخدم الرمز الرقمي', size / 2, size / 2 + 14);
+    }
+
+    let qrCameraStream = null;
+    let qrScanRaf = null;
+    let qrScanCanvas = null;
+
+    function stopQrCamera() {
+      if (qrScanRaf) {
+        cancelAnimationFrame(qrScanRaf);
+        qrScanRaf = null;
+      }
+      if (qrCameraStream) {
+        try { qrCameraStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+        qrCameraStream = null;
+      }
+      const box = document.getElementById('qrCameraBox');
+      if (box) box.classList.add('hidden');
+      const startBtn = document.getElementById('startQrCamBtn');
+      if (startBtn) startBtn.classList.remove('hidden');
+      const video = document.getElementById('qrVideo');
+      if (video) video.srcObject = null;
+    }
+
+    function parseScannedQrPayload(rawText) {
+      const cleaned = String(rawText || '').trim();
+      if (/^DU\|/.test(cleaned)) {
+        const parts = cleaned.split('|');
+        return { courseId: parts[1] || '', token: (parts[2] || '').trim() };
+      }
+      return { courseId: '', token: cleaned };
+    }
+
+    async function startQrCamera() {
+      const statusEl = document.getElementById('qrCameraStatus');
+      const setStatus = (msg, isErr = false) => {
+        if (!statusEl) return;
+        statusEl.textContent = msg;
+        statusEl.className = `text-[11px] font-bold mt-2 ${isErr ? 'text-rose-700' : 'text-emerald-700'}`;
+      };
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setStatus('الكاميرا غير مدعومة في هذا المتصفح (افتح عبر HTTPS أو localhost)', true);
+        return showToast('المتصفح يمنع فتح الكاميرا — استخدم الرمز الرقمي', 'error');
+      }
+      if (typeof jsQR === 'undefined') {
+        setStatus('مكتبة قراءة QR لم تُحمّل (تأكد من الاتصال بالإنترنت)', true);
+        return showToast('تعذّر تحميل قارئ QR — أدخل الرمز يدوياً', 'error');
+      }
+
+      stopQrCamera();
+      // Check camera permission state upfront if Permissions API is supported
+      try {
+        if (navigator.permissions && navigator.permissions.query) {
+          const perm = await navigator.permissions.query({ name: 'camera' });
+          perm.onchange = () => {
+            if (perm.state === 'granted') closeModal('cameraPermissionModal');
+          };
+          if (perm.state === 'denied') {
+            const deniedMsg = 'إذن الكاميرا مرفوض — يرجى تفعيله من إعدادات المتصفح';
+            setStatus(deniedMsg, true);
+            const m = document.getElementById('cameraPermissionModal');
+            if (m) m.classList.remove('hidden');
+            return showToast(deniedMsg, 'error');
+          }
+        }
+      } catch (e) {}
+
+      try {
+        qrCameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 640 }, height: { ideal: 480 } },
+          audio: false
+        });
+      } catch (err) {
+        const isDenied = err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError');
+        const msg = isDenied
+          ? 'إذن الكاميرا مرفوض — فعّل الإذن من إعدادات المتصفح'
+          : 'تعذّر فتح الكاميرا على هذا الجهاز';
+        setStatus(msg, true);
+        if (isDenied) {
+          const m = document.getElementById('cameraPermissionModal');
+          if (m) m.classList.remove('hidden');
+        }
+        return showToast(msg, 'error');
+      }
+
+      const box = document.getElementById('qrCameraBox');
+      const startBtn = document.getElementById('startQrCamBtn');
+      const video = document.getElementById('qrVideo');
+      if (!box || !video) { stopQrCamera(); return; }
+
+      box.classList.remove('hidden');
+      if (startBtn) startBtn.classList.add('hidden');
+      video.srcObject = qrCameraStream;
+      try { await video.play(); } catch (e) {}
+      setStatus('وجّه الكاميرا نحو رمز QR الخاص بالمحاضرة...');
+
+      if (!qrScanCanvas) qrScanCanvas = document.createElement('canvas');
+      const ctx = qrScanCanvas.getContext('2d', { willReadFrequently: true });
+
+      const scanLoop = () => {
+        if (!qrCameraStream || !video) return;
+        if (video.readyState === video.HAVE_ENOUGH_DATA) {
+          const vw = video.videoWidth;
+          const vh = video.videoHeight;
+          if (vw > 0 && vh > 0) {
+            qrScanCanvas.width = vw;
+            qrScanCanvas.height = vh;
+            ctx.drawImage(video, 0, 0, vw, vh);
+            const imgData = ctx.getImageData(0, 0, vw, vh);
+            const decoded = jsQR(imgData.data, vw, vh, { inversionAttempts: 'dontInvert' });
+            if (decoded && decoded.data) {
+              const parsed = parseScannedQrPayload(decoded.data);
+              stopQrCamera();
+              const input = document.getElementById('scanTokenInput');
+              if (input) input.value = parsed.token;
+              if (parsed.courseId && state.qrSession.courseId && parsed.courseId !== state.qrSession.courseId) {
+                setStatus('رمز QR لا يخص جلسة المادة الحالية', true);
+                return showToast('هذا الرمز لا يخص الجلسة الحالية', 'error');
+              }
+              submitStudentScan();
+              return;
+            }
+          }
+        }
+        qrScanRaf = requestAnimationFrame(scanLoop);
+      };
+      qrScanRaf = requestAnimationFrame(scanLoop);
+    }
+
+    function rotateQrToken() {
+      if (!state.qrSession.active) return;
+      state.qrSession.prevToken = state.qrSession.token || '';
+      state.qrSession.token = generateToken();
+      state.qrSession.expiresAt = Date.now() + QR_INTERVAL_SEC * 1000;
+      const qrCanvas = document.getElementById('liveQrCanvas');
+      const tokenEl = document.getElementById('liveQrTokenText');
+      if (qrCanvas) drawVisualQR(qrCanvas, `DU|${state.qrSession.courseId}|${state.qrSession.token}`);
+      if (tokenEl) tokenEl.textContent = state.qrSession.token;
+    }
+
+    function startQrLoop() {
+      clearInterval(qrTimer);
+      qrTimer = setInterval(() => {
+        if (!state.qrSession.active) return;
+        if (state.qrSession.expiresAt - Date.now() <= 0) rotateQrToken();
+        const pct = Math.max(0, Math.min(100, (Math.max(0, state.qrSession.expiresAt - Date.now()) / (QR_INTERVAL_SEC * 1000)) * 100));
+        const sec = Math.max(1, Math.ceil((state.qrSession.expiresAt - Date.now()) / 1000));
+        const bar = document.getElementById('qrProgressBar');
+        const secEl = document.getElementById('qrSecondsLeft');
+        if (bar) bar.style.width = pct + '%';
+        if (secEl) secEl.textContent = sec + ' ث';
+      }, 200);
+    }
+
+    function createLectureSession({ courseId, courseName, dateStr, timeStr = '', source = 'QR' }) {
+      const cleanDate = (dateStr || formatDateOnly()).trim();
+      const session = {
+        id: 'LEC-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        courseId,
+        courseName,
+        date: cleanDate,
+        time: timeStr || formatTimeNow(),
+        createdAt: Date.now(),
+        source,
+        presentIds: []
+      };
+      state.lectureSessions.push(session);
+      return session;
+    }
+
+    function ensureLectureSession({ courseId, courseName, dateStr, source = 'QR', sessionId = '' }) {
+      if (sessionId) {
+        const byId = state.lectureSessions.find(s => s.id === sessionId);
+        if (byId) return byId;
+      }
+      const cleanDate = (dateStr || formatDateOnly()).trim();
+      let session = state.lectureSessions.find(s => s.courseId === courseId && s.date === cleanDate);
+      if (!session) {
+        session = createLectureSession({ courseId, courseName, dateStr: cleanDate, source });
+      }
+      return session;
+    }
+
+    function getCourseSessionsSorted(courseId) {
+      const list = state.lectureSessions.filter(s => s.courseId === courseId);
+      list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      const dateCounts = {};
+      list.forEach(s => { dateCounts[s.date] = (dateCounts[s.date] || 0) + 1; });
+      const dateSeen = {};
+      return list.map(s => {
+        dateSeen[s.date] = (dateSeen[s.date] || 0) + 1;
+        const label = dateCounts[s.date] > 1 ? `${s.date} (${dateSeen[s.date]})` : s.date;
+        return { ...s, colLabel: label };
+      });
+    }
+
+    function handleInitialSetup(e) {
+      e.preventDefault();
+      if (state.setupCompleted || state.adminSlot.id) return showToast('تمت تهيئة الحساب مسبقاً', 'error');
+      const id = document.getElementById('setupId').value.trim().toUpperCase();
+      if (!isValidUniversityId(id)) return showToast('الرقم الجامعي يجب أن يكون 7 خانات على الأقل', 'error');
+      const fIn = document.getElementById('setupFirstName');
+      const faIn = document.getElementById('setupFatherName');
+      const lIn = document.getElementById('setupLastName');
+      [fIn, faIn, lIn].forEach(enforceArabicInput);
+      const firstName = fIn.value.trim();
+      const fatherName = faIn.value.trim();
+      const lastName = lIn.value.trim();
+      if (!isArabicNamePart(firstName) || !isArabicNamePart(fatherName) || !isArabicNamePart(lastName)) {
+        return showToast('يرجى إدخال الاسم واسم الأب والكنية باللغة العربية', 'error');
+      }
+      const name = `${firstName} ${fatherName} ${lastName}`;
+      state.users[id] = {
+        id,
+        pass: document.getElementById('setupPass').value.trim(),
+        name,
+        firstName,
+        fatherName,
+        lastName,
+        role: 'admin',
+        faculty: document.getElementById('setupFaculty').value,
+        deviceId: '',
+        boundAttendanceDevice: '',
+        status: 'verified'
+      };
+      state.adminSlot = { id, deviceId: null };
+      state.setupCompleted = true;
+      state.currentUser = id;
+      state.adminImpersonatingId = null;
+      state.activeRoleView = 'admin';
+      state.activeTab = 'home';
+      saveState();
+      enterApp();
+      showToast('تم تفعيل الحساب ✓');
+    }
+
+    function switchAuthTab(mode) {
+      const loginForm = document.getElementById('loginForm');
+      const actForm = document.getElementById('activateForm');
+      const tabLogin = document.getElementById('tabLoginBtn');
+      const tabAct = document.getElementById('tabActivateBtn');
+      if (mode === 'login') {
+        loginForm.classList.remove('hidden');
+        actForm.classList.add('hidden');
+        tabLogin.className = 'auth-tab-active flex-1 py-2 rounded-lg transition';
+        tabAct.className = 'auth-tab-idle flex-1 py-2 rounded-lg transition';
+      } else {
+        loginForm.classList.add('hidden');
+        actForm.classList.remove('hidden');
+        tabAct.className = 'auth-tab-active flex-1 py-2 rounded-lg transition';
+        tabLogin.className = 'auth-tab-idle flex-1 py-2 rounded-lg transition';
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const id = document.getElementById('loginId').value.trim().toUpperCase();
+      if (!isValidUniversityId(id)) return showToast('الرقم الجامعي يجب أن يكون 7 خانات على الأقل', 'error');
+      const pass = document.getElementById('loginPassword').value.trim();
+      const user = state.users[id];
+      if (!user || user.pass !== pass) return showToast('الرقم الجامعي أو كلمة السر غير صحيحة', 'error');
+
+      if (user.role === 'coordinator') {
+        const existingUserSlot = findCoordinatorSlotByUser(user.id);
+        if (existingUserSlot) {
+          if (existingUserSlot.deviceId !== DEVICE_ID) return showToast('هذا الحساب مرتبط بجهاز آخر', 'error');
+        } else {
+          const existingDevSlot = findCoordinatorSlotByDevice(DEVICE_ID);
+          if (existingDevSlot && existingDevSlot.userId !== user.id) return showToast('هذا الجهاز مرتبط بحساب آخر', 'error');
+          const usedNums = new Set(state.coordinatorSlots.map(s => s.slot));
+          const freeSlot = Array.from({ length: Math.max(MAX_COORDINATOR_SLOTS, state.coordinatorSlots.length + 1) }, (_, i) => i + 1).find(n => !usedNums.has(n));
+          state.coordinatorSlots.push({ slot: freeSlot, userId: user.id, deviceId: DEVICE_ID });
+          user.deviceId = DEVICE_ID;
+        }
+      }
+
+      if (user.role === 'student') {
+        if (!user.deviceId) {
+          user.deviceId = DEVICE_ID;
+        } else if (user.deviceId !== DEVICE_ID) {
+          return showToast('هذا الحساب مرتبط بجهاز آخر', 'error');
+        }
+      }
+
+      state.currentUser = user.id;
+      state.adminImpersonatingId = null;
+      state.activeRoleView = user.role;
+      state.activeTab = ROLE_CONFIG[user.role].defaultTab;
+      saveState();
+      enterApp();
+      showToast(`أهلاً ${user.name}`);
+    }
+
+    function handleActivate(e) {
+      e.preventDefault();
+      const id = document.getElementById('actId').value.trim().toUpperCase();
+      if (!isValidUniversityId(id)) return showToast('الرقم الجامعي يجب أن يكون 7 خانات على الأقل', 'error');
+      const fIn = document.getElementById('actFirstName');
+      const faIn = document.getElementById('actFatherName');
+      const lIn = document.getElementById('actLastName');
+      [fIn, faIn, lIn].forEach(enforceArabicInput);
+      const firstName = fIn.value.trim();
+      const fatherName = faIn.value.trim();
+      const lastName = lIn.value.trim();
+      if (!isArabicNamePart(firstName) || !isArabicNamePart(fatherName) || !isArabicNamePart(lastName)) {
+        return showToast('يرجى إدخال الاسم واسم الأب والكنية باللغة العربية', 'error');
+      }
+      const name = `${firstName} ${fatherName} ${lastName}`;
+      const faculty = document.getElementById('actFaculty').value;
+      const pass = document.getElementById('actPass').value.trim();
+      if (state.users[id]) return showToast('هذا الرقم مسجّل مسبقاً', 'warning');
+      if (state.pendingAccounts.some(p => p.id === id)) return showToast('يوجد طلب تفعيل معلّق لهذا الرقم بالفعل', 'warning');
+      state.pendingAccounts.unshift({ id, name, firstName, fatherName, lastName, faculty, pass, role: 'student', type: 'طلب تفعيل', date: formatStampNow() });
+      saveState();
+      const roleView = getEffectiveRoleView();
+      if (roleView && !document.getElementById('mainApp').classList.contains('hidden')) renderBottomNav(roleView);
+      document.getElementById('activateForm').reset();
+      populateDepartmentSelects();
+      switchAuthTab('login');
+      showToast('تم إرسال طلب التفعيل للمراجعة ✓', 'info');
+    }
+
+    function logout() {
+      stopQrCamera();
+      state.currentUser = null;
+      state.adminImpersonatingId = null;
+      state.activeRoleView = null;
+      saveState();
+      document.getElementById('impersonationBanner').classList.add('hidden');
+      document.getElementById('mainApp').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      applyThemeMode(getSavedTheme());
+    }
+
+    function adminImpersonateUser(userId) {
+      if (!isRealAdminSession()) return showToast('غير مصرح', 'error');
+      const target = state.users[userId];
+      if (!target) return showToast('الحساب غير موجود', 'error');
+      state.adminImpersonatingId = target.id === state.currentUser ? null : target.id;
+      state.activeRoleView = target.role;
+      state.activeTab = ROLE_CONFIG[target.role].defaultTab;
+      saveState();
+      enterApp();
+      showToast(`تم الدخول إلى حساب: ${target.name}`, 'info');
+    }
+
+    function returnToAdminSession() {
+      const real = getRealSessionUser();
+      if (!real || real.role !== 'admin') return;
+      state.adminImpersonatingId = null;
+      state.activeRoleView = 'admin';
+      state.activeTab = 'home';
+      saveState();
+      enterApp();
+      showToast('تمت العودة إلى الحساب الأساسي', 'info');
+    }
+
+    function updateHeaderRoleUI() {
+      const real = getRealSessionUser();
+      const actual = getActualUser();
+      const roleView = getEffectiveRoleView();
+      if (!actual || !roleView || !real) return;
+
+      const banner = document.getElementById('impersonationBanner');
+      if (state.adminImpersonatingId && state.users[state.adminImpersonatingId]) {
+        banner.classList.remove('hidden');
+        document.getElementById('impersonationText').textContent = `دخول بحساب: ${actual.name}`;
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      const switcher = document.getElementById('adminRoleSwitcher');
+      if (real.role === 'admin' && !state.adminImpersonatingId) {
+        switcher.classList.remove('hidden');
+        document.getElementById('adminViewingLabel').textContent = `عرض: ${ROLE_CONFIG[roleView].label}`;
+        document.querySelectorAll('.admin-role-btn').forEach(btn => {
+          const r = btn.getAttribute('data-role-switch');
+          btn.className = r === roleView
+            ? 'admin-role-btn py-1.5 rounded-lg bg-white text-[#0B2D47] shadow transition'
+            : 'admin-role-btn py-1.5 rounded-lg bg-white/15 text-white hover:bg-white/25 transition';
+        });
+      } else {
+        switcher.classList.add('hidden');
+      }
+
+      document.getElementById('headerRoleBadge').textContent = ROLE_CONFIG[roleView].label;
+    }
+
+    function adminSwitchRoleView(targetRole) {
+      const real = getRealSessionUser();
+      if (!real || real.role !== 'admin' || !ROLE_CONFIG[targetRole]) return;
+      state.adminImpersonatingId = null;
+      state.activeRoleView = targetRole;
+      state.activeTab = ROLE_CONFIG[targetRole].defaultTab;
+      saveState();
+      updateHeaderRoleUI();
+      renderBottomNav(targetRole);
+      renderTab();
+    }
+
+    function enterApp() {
+      const real = getRealSessionUser();
+      const user = getActualUser();
+      if (!real || !user) return;
+      if (real.role === 'coordinator') {
+        const slot = findCoordinatorSlotByUser(real.id);
+        if (slot && slot.deviceId !== DEVICE_ID) {
+          logout();
+          return showToast('هذا الحساب مرتبط بجهاز آخر', 'error');
+        }
+      }
+      if (real.role === 'student' && real.deviceId && real.deviceId !== DEVICE_ID) {
+        logout();
+        return showToast('هذا الحساب مرتبط بجهاز آخر', 'error');
+      }
+      syncRoleAndTab();
+      saveState();
+
+      document.getElementById('setupScreen').classList.add('hidden');
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+      document.getElementById('headerUserName').textContent = user.name;
+      document.getElementById('headerUserFaculty').textContent = user.faculty;
+      document.getElementById('headerUserId').textContent = user.id;
+      document.getElementById('userAvatar').textContent = user.name.trim()[0] || 'م';
+
+      const roleView = getEffectiveRoleView();
+      updateHeaderRoleUI();
+      renderBottomNav(roleView);
+      renderTab();
+      applyThemeMode(getSavedTheme());
+      startQrLoop();
+    }
+
+    function renderBottomNav(roleView) {
+      const nav = document.getElementById('bottomNav');
+      const items = ROLE_CONFIG[roleView]?.tabs || [];
+      const pendingCount = state.pendingAccounts.length;
+      const matCount = state.materials.length;
+      nav.innerHTML = items.map(it => {
+        const showPendingBadge = it.id === 'approvals' && pendingCount > 0;
+        const showMatBadge = roleView === 'student' && it.id === 'materials' && matCount > 0;
+        const badgeLabel = showPendingBadge ? (pendingCount > 9 ? '9+' : pendingCount) : (matCount > 9 ? '9+' : matCount);
+        const badgeClass = showPendingBadge ? 'nav-badge' : 'nav-badge nav-badge-gold';
+        return `
+          <button type="button" onclick="setTab('${it.id}')" class="nav-btn flex-1 py-1.5 text-center transition ${state.activeTab === it.id ? 'active' : ''}">
+            ${(showPendingBadge || showMatBadge) ? `<span class="${badgeClass} ltr-num">${badgeLabel}</span>` : ''}
+            <div class="text-lg leading-none mb-1">${it.icon}</div>
+            <div class="text-[11px] font-bold">${it.label}</div>
+            <div class="nav-dot"></div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setTab(tabId) {
+      stopQrCamera();
+      const roleView = getEffectiveRoleView();
+      if (!isTabAllowedForRole(roleView, tabId)) return;
+      state.activeTab = tabId;
+      saveState();
+      renderBottomNav(roleView);
+      renderTab();
+    }
+
+    function renderTab() {
+      const actual = getActualUser();
+      const roleView = getEffectiveRoleView();
+      const container = document.getElementById('appContent');
+      if (!actual || !roleView) return;
+
+      if (roleView === 'student') {
+        if (state.activeTab === 'home') container.innerHTML = renderStudentHome();
+        else if (state.activeTab === 'materials') container.innerHTML = renderMaterials();
+        else if (state.activeTab === 'qr') container.innerHTML = renderStudentQR();
+        else container.innerHTML = renderSchedule();
+      } else if (roleView === 'coordinator') {
+        if (state.activeTab === 'overview') container.innerHTML = renderCoordinatorOverview();
+        else if (state.activeTab === 'qr') {
+          container.innerHTML = renderStaffQR();
+          const c = document.getElementById('liveQrCanvas');
+          if (c && state.qrSession.active) drawVisualQR(c, `DU|${state.qrSession.courseId}|${state.qrSession.token}`);
+        } else if (state.activeTab === 'announcements') container.innerHTML = renderAnnouncementsManager();
+        else container.innerHTML = renderApprovalsList();
+      } else {
+        if (state.activeTab === 'home') {
+          container.innerHTML = renderAdminDashboard();
+          populateDepartmentSelects();
+        } else if (state.activeTab === 'qr') {
+          container.innerHTML = renderStaffQR();
+          const c = document.getElementById('liveQrCanvas');
+          if (c && state.qrSession.active) drawVisualQR(c, `DU|${state.qrSession.courseId}|${state.qrSession.token}`);
+        } else container.innerHTML = renderApprovalsList();
+      }
+    }
+
+    function renderAnnouncementsFeed(emptyMsg = 'لا توجد إعلانات حالياً.') {
+      if (state.announcements.length === 0) return `<div class="card p-6 text-center text-xs text-slate-500 font-semibold">${esc(emptyMsg)}</div>`;
+      return `
+        <div class="space-y-2.5">
+          ${state.announcements.map(a => `
+            <div class="card p-3.5 ${a.urgent ? 'border-r-4 border-r-amber-500' : ''}">
+              <div class="flex items-start justify-between gap-2 mb-1">
+                <h4 class="text-xs font-extrabold text-slate-900">${esc(a.title)}</h4>
+                <span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md whitespace-nowrap ltr-num">${esc(a.time)}</span>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed">${esc(a.body)}</p>
+              <div class="text-[10px] font-bold text-[#0F3D5E] mt-2">${esc(a.author)}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // ==================== STUDENT ====================
+    function renderStudentHome() {
+      const actual = getActualUser();
+      const totalLec = state.lectureSessions.length;
+      const totalAtt = actual
+        ? state.lectureSessions.filter(s => Array.isArray(s.presentIds) && s.presentIds.includes(actual.id)).length
+        : 0;
+      const pct = totalLec ? Math.min(100, Math.round((totalAtt / totalLec) * 100)) : 0;
+      const alreadyChecked = (state.qrSession.recordedStudentIds || []).includes(actual?.id) || state.qrSession.attendees.some(a => a.id === actual?.id);
+      const recentMaterials = state.materials.slice(0, 2);
+
+      return `
+        <div class="card p-4 bg-gradient-to-l from-[#0F3D5E] to-[#1A5A86] text-white border-0">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs text-sky-100/85">إجمالي الحضور المسجّل</div>
+              <div class="text-3xl font-extrabold mt-0.5 ltr-num">${totalAtt}</div>
+              <div class="text-[11px] text-sky-100/80 mt-1">${state.lectureSessions.length} يوم حضور موثّق • ${pct}%</div>
+            </div>
+            <button type="button" onclick="setTab('qr')" class="bg-[#C89B3C] hover:bg-[#b58a2f] text-[#0B2D47] font-extrabold text-xs px-4 py-2.5 rounded-xl shadow transition shrink-0">
+              ${alreadyChecked ? '✓ مسجّل اليوم' : '📷 مسح حضور'}
+            </button>
+          </div>
+        </div>
+
+        <section class="card p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold text-slate-900">أحدث الملفات (${state.materials.length})</h3>
+            <button type="button" onclick="setTab('materials')" class="text-[11px] font-bold text-[#0F3D5E] hover:underline">عرض الكل</button>
+          </div>
+          ${recentMaterials.length === 0
+            ? `<div class="text-xs text-slate-500 py-2">لا توجد ملفات مرفوعة بعد.</div>`
+            : recentMaterials.map(m => {
+                const course = state.courses.find(c => c.id === m.courseId);
+                return `
+                  <div class="surface-row p-2.5 rounded-xl flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                      <div class="font-bold text-slate-900 truncate">${esc(m.title)}</div>
+                      <div class="text-[10px] text-slate-500 ltr-num">${course ? esc(course.name) + ' • ' : ''}${esc(m.date)}</div>
+                    </div>
+                    ${sessionFileUrls[m.id] ? `<button type="button" onclick="openMaterialFile('${esc(m.id)}')" class="px-2.5 py-1 rounded-lg bg-[#0F3D5E] text-white text-[10px] font-bold shrink-0">فتح</button>` : ''}
+                  </div>
+                `;
+              }).join('')}
+        </section>
+
+        <section>
+          <div class="flex items-center justify-between mb-2 px-1">
+            <h3 class="text-sm font-extrabold text-slate-800">الإعلانات والتنبيهات</h3>
+            <span class="text-[10px] font-bold text-slate-500">(${state.announcements.length})</span>
+          </div>
+          ${renderAnnouncementsFeed()}
+        </section>
+      `;
+    }
+
+    function openMaterialFile(matId) {
+      const url = sessionFileUrls[matId];
+      if (!url) return showToast('الملف متاح في جلسة الرفع الحالية فقط', 'info');
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function renderMaterials() {
+      if (state.materials.length === 0) return `<div class="card p-8 text-center text-xs text-slate-500 font-semibold">لا توجد ملفات مرفوعة حالياً.</div>`;
+      return `
+        <div class="space-y-2.5">
+          ${state.materials.map(m => {
+            const course = state.courses.find(c => c.id === m.courseId);
+            return `
+              <div class="card p-3.5 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <h4 class="text-xs font-extrabold text-slate-900 truncate">${esc(m.title)}</h4>
+                  <div class="text-[10px] text-slate-500 mt-1">${course ? esc(course.name) + ' • ' : ''}${esc(m.type)}${m.sizeKb ? ` • <span class="ltr-num">${esc(m.sizeKb)} KB</span>` : ''}</div>
+                  <div class="text-[10px] font-bold text-[#0F3D5E] mt-0.5 ltr-num">${esc(m.date)}</div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${sessionFileUrls[m.id] ? `<button type="button" onclick="openMaterialFile('${esc(m.id)}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#0F3D5E] text-white">فتح</button>` : ''}
+                  <button type="button" onclick="toggleOffline('${esc(m.id)}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold ${m.offline ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-700'}">${m.offline ? '✓ محفوظ' : '⬇ حفظ'}</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function toggleOffline(matId) {
+      const m = state.materials.find(x => x.id === matId);
+      if (!m) return;
+      m.offline = !m.offline;
+      saveState();
+      renderTab();
+    }
+
+    function renderStudentQR() {
+      const actual = getActualUser();
+      const alreadyChecked = (state.qrSession.recordedStudentIds || []).includes(actual?.id) || state.qrSession.attendees.some(a => a.id === actual?.id);
+      return `
+        <div class="card p-5 text-center">
+          <div class="text-2xl mb-1">📷</div>
+          <h3 class="text-base font-extrabold text-slate-900">تسجيل الحضور بالـ QR</h3>
+          ${alreadyChecked ? `<div class="mt-4 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-extrabold">✓ تم تسجيل حضورك في ${esc(state.qrSession.courseName)}</div>`
+            : !state.qrSession.active ? `<div class="mt-4 p-5 rounded-2xl surface-row border-dashed text-xs font-bold text-slate-500">لا توجد جلسة حضور مفتوحة حالياً.</div>`
+            : `
+              <div class="mt-4 space-y-3">
+                <button id="startQrCamBtn" type="button" onclick="startQrCamera()" class="btn-primary w-full py-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 shadow-md">
+                  <span>📷</span>
+                  <span>فتح الكاميرا لمسح الـ QR</span>
+                </button>
+                <div id="qrCameraBox" class="hidden space-y-2">
+                  <div class="relative rounded-2xl overflow-hidden border-2 border-[#0F3D5E] bg-slate-950 mx-auto max-w-[280px] aspect-square flex items-center justify-center">
+                    <video id="qrVideo" playsinline muted autoplay class="w-full h-full object-cover"></video>
+                    <div class="pointer-events-none absolute inset-6 border-2 border-amber-400/90 rounded-2xl shadow-[0_0_0_999px_rgba(15,23,42,0.38)]"></div>
+                  </div>
+                  <button type="button" onclick="stopQrCamera()" class="px-4 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">إيقاف الكاميرا</button>
+                </div>
+                <div id="qrCameraStatus" class="text-[11px] font-semibold text-slate-500">أو أدخل الرمز المتغيّر يدوياً:</div>
+                <div class="flex gap-2">
+                  <input id="scanTokenInput" type="text" maxlength="6" placeholder="رمز الجلسة" class="field-input ltr-num flex-1 px-3.5 py-2.5 rounded-xl text-center text-base font-extrabold tracking-widest" />
+                  <button type="button" onclick="submitStudentScan()" class="btn-primary px-5 rounded-xl text-xs font-bold">تسجيل</button>
+                </div>
+              </div>
+            `}
+        </div>
+      `;
+    }
+
+    function recordAttendanceForUser(user, { courseId, courseName, dateStr, method, enforceDevice = false, sessionId = '' }) {
+      if (!user) return { ok: false, msg: 'الحساب غير موجود' };
+      const cleanDate = (dateStr || formatDateOnly()).trim();
+      const lecSession = ensureLectureSession({
+        courseId,
+        courseName,
+        dateStr: cleanDate,
+        sessionId,
+        source: method.includes('يدوي') ? 'يدوي' : 'QR'
+      });
+
+      if (lecSession.presentIds.includes(user.id)) {
+        return { ok: false, type: 'info', msg: `${user.name} مسجّل مسبقاً في ${courseName} (${cleanDate})` };
+      }
+
+      if (enforceDevice && user.role === 'student') {
+        const sessionUsedDevices = state.qrSession.usedDevices || (state.qrSession.usedDevices = []);
+        if (sessionUsedDevices.includes(DEVICE_ID)) {
+          state.qrSession.blockedAttempts++;
+          return { ok: false, type: 'error', msg: 'تم استخدام هذا الجهاز لتسجيل حضور في هذه الجلسة' };
+        }
+        if (user.boundAttendanceDevice && user.boundAttendanceDevice !== DEVICE_ID) {
+          state.qrSession.blockedAttempts++;
+          return { ok: false, type: 'error', msg: 'هذا الحساب مرتبط بجهاز آخر لتسجيل الحضور' };
+        }
+        sessionUsedDevices.push(DEVICE_ID);
+        user.boundAttendanceDevice = DEVICE_ID;
+        if (!user.deviceId) user.deviceId = DEVICE_ID;
+      }
+
+      const recordedIds = state.qrSession.recordedStudentIds || (state.qrSession.recordedStudentIds = []);
+      if (!recordedIds.includes(user.id)) recordedIds.push(user.id);
+
+      lecSession.presentIds.push(user.id);
+      const stamp = `${cleanDate} • ${formatTimeNow()}`;
+      const logId = 'att-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+
+      if (state.qrSession.active && state.qrSession.sessionId === lecSession.id) {
+        state.qrSession.attendees.unshift({ id: user.id, name: user.name, role: user.role, time: stamp, device: DEVICE_ID, method });
+      }
+
+      state.attendanceLogs.unshift({
+        id: logId,
+        sessionId: lecSession.id,
+        studentId: user.id,
+        studentName: user.name,
+        userRole: user.role,
+        courseId,
+        courseName,
+        date: cleanDate,
+        time: stamp,
+        method
+      });
+
+      const course = state.courses.find(c => c.id === courseId);
+      if (course) {
+        course.attended = (course.attended || 0) + 1;
+        course.total = Math.max(course.total || 0, course.attended);
+      }
+
+      return { ok: true, session: lecSession };
+    }
+
+    function submitStudentScan() {
+      if (!state.qrSession.active) return showToast('الجلسة مغلقة', 'error');
+      const actual = getActualUser();
+      if (!actual) return;
+
+      const recordedIds = state.qrSession.recordedStudentIds || (state.qrSession.recordedStudentIds = []);
+      if (recordedIds.includes(actual.id) || state.qrSession.attendees.some(a => a.id === actual.id)) {
+        return showToast('تم تسجيل حضورك مسبقاً في هذه الجلسة', 'info');
+      }
+
+      const val = (document.getElementById('scanTokenInput')?.value || '').trim();
+      if (val !== state.qrSession.token) {
+        state.qrSession.blockedAttempts++;
+        saveState();
+        return showToast('الرمز غير صالح أو منتهي الصلاحية', 'error');
+      }
+
+      const res = recordAttendanceForUser(actual, {
+        courseId: state.qrSession.courseId,
+        courseName: state.qrSession.courseName,
+        dateStr: formatDateOnly(),
+        sessionId: state.qrSession.sessionId,
+        method: 'QR حي',
+        enforceDevice: actual.role === 'student' && !state.adminImpersonatingId
+      });
+
+      saveState();
+      renderTab();
+      if (!res.ok) return showToast(res.msg, res.type || 'warning');
+      showToast('تم تسجيل حضورك ✓');
+    }
+
+    function staffMarkSelfAttendance() {
+      if (!isRealAdminSession()) {
+        logAudit('محاولة مرفوضة', 'محاولة تسجيل حضور ذاتي من غير الأدمن');
+        saveState();
+        return showToast('تسجيل الحضور الذاتي متاح للأدمن فقط', 'error');
+      }
+      if (!state.qrSession.active) return showToast('افتح جلسة QR أولاً', 'warning');
+      const actual = getActualUser();
+      if (!actual) return;
+      const res = recordAttendanceForUser(actual, {
+        courseId: state.qrSession.courseId,
+        courseName: state.qrSession.courseName,
+        dateStr: formatDateOnly(),
+        sessionId: state.qrSession.sessionId,
+        method: 'QR (حضور ذاتي)',
+        enforceDevice: false
+      });
+      if (res.ok) logAudit('تسجيل حضور ذاتي', `${actual.name} — ${state.qrSession.courseName}`);
+      saveState();
+      renderTab();
+      if (!res.ok) return showToast(res.msg, res.type || 'info');
+      showToast(`تم تسجيل حضورك (${actual.name}) ✓`);
+    }
+
+    function renderSchedule() {
+      return state.schedule.length === 0
+        ? `<div class="card p-8 text-center text-xs text-slate-500 font-semibold">لم يُضف جدول الدوام بعد.</div>`
+        : state.schedule.map(s => `<div class="card p-3.5 text-xs font-bold">${esc(s.day)} • ${esc(s.time)} — ${esc(s.course)}</div>`).join('');
+    }
+
+    // ==================== QR & ATTENDANCE ====================
+    function renderStaffQR() {
+      const s = state.qrSession;
+      const actual = getActualUser();
+      const canAdminAttendAny = isRealAdminSession();
+      const allMembers = Object.values(state.users);
+      const alreadySelfInSession = s.active && ((s.recordedStudentIds || []).includes(actual?.id) || s.attendees.some(a => a.id === actual?.id));
+
+      return `
+        <div class="card p-4">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">${esc(s.courseName || 'جلسة الحضور المباشر')}</h3>
+              <p class="text-[11px] text-slate-500">${s.active ? `${esc(s.room)} • ${esc(s.startedAt)}` : 'لا توجد جلسة نشطة'}</p>
+            </div>
+            ${s.active ? `<button type="button" onclick="closeQrSession()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">إغلاق</button>` : ''}
+          </div>
+          <div class="text-center py-2">
+            ${s.active ? `
+              <div class="qr-frame">
+                <canvas id="liveQrCanvas" width="196" height="196"></canvas>
+                ${canAdminAttendAny
+                  ? `<div class="mt-2.5 text-xs font-semibold" style="color:#0F172A">الرمز المتغير: <span id="liveQrTokenText" class="ltr-num font-extrabold tracking-widest text-sm" style="color:#0F3D5E">${esc(s.token)}</span></div>`
+                  : `<div class="mt-2.5 text-[11px] font-bold" style="color:#475569">امسح الرمز بالكاميرا فقط</div>`}
+              </div>
+              <div class="max-w-[230px] mx-auto mt-3">
+                <div class="flex justify-between text-[11px] text-slate-500 font-bold mb-1"><span>تحديث تلقائي</span><span id="qrSecondsLeft" class="ltr-num">${QR_INTERVAL_SEC} ث</span></div>
+                <div class="h-2 bg-slate-200 rounded-full overflow-hidden"><div id="qrProgressBar" class="progress-bar-fill h-full bg-[#C89B3C]" style="width:100%"></div></div>
+              </div>
+              ${canAdminAttendAny ? `
+                <button type="button" onclick="staffMarkSelfAttendance()" class="mt-3 w-full py-2.5 rounded-xl text-xs font-extrabold ${alreadySelfInSession ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'btn-primary'}">
+                  ${alreadySelfInSession ? '✓ تم تسجيل حضورك في هذه الجلسة' : '✓ تسجيل حضوري في هذه الجلسة'}
+                </button>
+              ` : ''}
+            ` : `
+              <form onsubmit="startNewQrSession(event)" class="text-right space-y-2.5 surface-row p-4 rounded-2xl">
+                <select id="qrCourseSelect" required class="field-input w-full px-3 py-2 rounded-xl text-xs">
+                  ${state.courses.length > 0
+                    ? `<option value="">اختر المادة</option>${state.courses.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}`
+                    : `<option value="">لا توجد مواد بعد (أضف المواد من الإدارة أو التنسيق)</option>`}
+                </select>
+                <input id="qrRoomName" type="text" required placeholder="القاعة / المدرج والتوقيت" class="field-input w-full px-3 py-2 rounded-xl text-xs" />
+                <button type="submit" class="btn-primary w-full py-2.5 rounded-xl text-xs font-bold">توليد كود حضور QR</button>
+              </form>
+            `}
+          </div>
+        </div>
+
+        ${canAdminAttendAny ? `
+          <form onsubmit="adminMarkCourseAttendance(event)" class="card p-4 space-y-2.5 border-r-4 border-r-[#0F3D5E]">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold text-slate-900">تسجيل حضور لأي حساب (أدمن / منسق / طالب)</h3>
+              <span class="text-[10px] font-bold text-[#0F3D5E]">تراكمي</span>
+            </div>
+            <select id="adminAttStudentId" required class="field-input w-full px-3 py-2 rounded-xl text-xs">
+              <option value="">اختر الحساب</option>
+              ${allMembers.map(st => `<option value="${esc(st.id)}">${esc(st.name)} • ${esc(ROLE_CONFIG[st.role]?.label || '')}</option>`).join('')}
+            </select>
+            <div class="grid grid-cols-2 gap-2">
+              <select id="adminAttCourseId" required class="field-input w-full px-3 py-2 rounded-xl text-xs">
+                ${state.courses.length > 0
+                  ? `<option value="">اختر المادة</option>${state.courses.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}`
+                  : `<option value="">لا توجد مواد (أضف من الإدارة أو التنسيق)</option>`}
+              </select>
+              <input id="adminAttDate" type="date" value="${formatDateOnly()}" class="field-input ltr-num w-full px-3 py-2 rounded-xl text-xs" />
+            </div>
+            <button type="submit" class="btn-primary w-full py-2 rounded-xl text-xs font-bold">تثبيت الحضور</button>
+          </form>
+        ` : ''}
+
+        <div class="grid grid-cols-3 gap-2">
+          <div class="card p-3 text-center"><div class="text-[10px] text-slate-500 font-bold">الأيام</div><div class="text-2xl font-extrabold text-[#0F3D5E] ltr-num mt-0.5">${state.lectureSessions.length}</div></div>
+          <div class="card p-3 text-center"><div class="text-[10px] text-slate-500 font-bold">السجلات</div><div class="text-2xl font-extrabold text-emerald-700 ltr-num mt-0.5">${state.attendanceLogs.length}</div></div>
+          <div class="card p-3 text-center"><div class="text-[10px] text-slate-500 font-bold">مرفوضة</div><div class="text-2xl font-extrabold text-rose-700 ltr-num mt-0.5">${s.blockedAttempts}</div></div>
+        </div>
+
+        <div class="card overflow-hidden">
+          <div class="p-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100">
+            <h3 class="text-xs font-extrabold text-slate-900">كشف الحضور التراكمي</h3>
+            <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+              <button type="button" onclick="printAttendanceSheets()" class="px-2.5 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold">🖨️ طباعة</button>
+              <button type="button" onclick="exportAttendanceExcel()" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-bold">📊 جدول إكسل</button>
+              <button type="button" onclick="exportAttendanceCSV()" class="px-2.5 py-1.5 rounded-lg bg-[#0F3D5E] text-white text-xs font-bold">CSV</button>
+            </div>
+          </div>
+          ${!canAdminAttendAny
+            ? `<div class="p-5 text-center text-xs text-slate-500 font-semibold">عرض الأسماء متاح للأدمن فقط — يمكنك استخدام أزرار الطباعة والإكسل وCSV بالأعلى.</div>`
+            : state.attendanceLogs.length === 0 ? `<div class="p-6 text-center text-xs text-slate-500 font-semibold">لا يوجد سجلات حضور بعد.</div>` : `
+            <table class="w-full text-right text-xs">
+              <thead class="bg-slate-50 text-slate-500 font-bold"><tr><th class="p-3">الاسم الثلاثي</th><th class="p-3">المادة / التوقيت</th><th class="p-3"></th></tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                ${state.attendanceLogs.slice(0, 30).map(a => `
+                  <tr>
+                    <td class="p-3 font-bold">${esc(a.studentName)} <span class="text-[10px] text-[#0F3D5E]">(${esc(ROLE_CONFIG[a.userRole]?.label || 'طالب')})</span></td>
+                    <td class="p-3 text-[10px] font-bold text-[#0F3D5E]">${esc(a.courseName || '—')}<div class="text-[10px] text-slate-400 ltr-num">${esc(a.time)}</div></td>
+                    <td class="p-2 text-left"><button type="button" onclick="deleteAttendanceLog('${esc(a.id)}')" class="px-2 py-1 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">حذف</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          `}
+        </div>
+      `;
+    }
+
+    function printAttendanceSheets() {
+      if (!assertRole(['admin', 'coordinator'])) return;
+      const allMembers = Object.values(state.users).sort(compareMembersArabic);
+      const courses = state.courses.length > 0
+        ? state.courses
+        : Array.from(new Map(state.lectureSessions.map(s => [s.courseId, { id: s.courseId, name: s.courseName }])).values());
+
+      if (courses.length === 0 && state.lectureSessions.length === 0) {
+        return showToast('لا توجد سجلات حضور للطباعة', 'warning');
+      }
+
+      const printedAt = formatStampNow();
+
+      const sheetsHtml = courses.map(course => {
+        const courseSessions = getCourseSessionsSorted(course.id);
+
+        const colGroupHtml = `
+          <colgroup>
+            <col style="width:26px" />
+            <col style="width:76px" />
+            <col style="width:76px" />
+            <col style="width:86px" />
+            ${courseSessions.map(() => `<col style="width:72px" />`).join('')}
+            <col style="width:50px" />
+          </colgroup>
+        `;
+
+        const dateHeaders = courseSessions.map(s => `<th class="ltr-num">${esc(s.colLabel)}</th>`).join('');
+        const rowsHtml = allMembers.map((member, i) => {
+          const nameParts = splitTripleName(member);
+          let count = 0;
+          const dateCells = courseSessions.map(s => {
+            const present = (s.presentIds || []).includes(member.id);
+            if (present) count++;
+            return `<td>${present ? '✓' : '✕'}</td>`;
+          }).join('');
+          return `
+            <tr>
+              <td class="ltr-num">${i + 1}</td>
+              <td style="text-align:right;padding-right:4px;font-weight:700">${esc(nameParts.first)}</td>
+              <td style="text-align:right;padding-right:4px">${esc(nameParts.father)}</td>
+              <td style="text-align:right;padding-right:4px;font-weight:700">${esc(nameParts.last)}</td>
+              ${dateCells}
+              <td class="ltr-num" style="font-weight:700">${count}</td>
+            </tr>
+          `;
+        }).join('');
+
+        return `
+          <section class="print-sheet">
+            <div class="print-header">
+              <div>
+                <div style="font-size:10.5px;color:#0F3D5E;font-weight:700">جامعة دمشق — التشخيص والعلاج الشعاعي</div>
+                <h2 style="margin:1px 0 0;font-size:15px;font-weight:800">كشف الحضور التراكمي: ${esc(course.name)}</h2>
+              </div>
+              <div class="ltr-num" style="font-size:10px;color:#475569">${esc(printedAt)}</div>
+            </div>
+            <div class="print-meta">
+              عدد المحاضرات: <strong class="ltr-num">${courseSessions.length}</strong>
+            </div>
+            <table class="print-table">
+              ${colGroupHtml}
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>الاسم</th>
+                  <th>اسم الأب</th>
+                  <th>الكنية</th>
+                  ${dateHeaders}
+                  <th>المجموع</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml || `<tr><td colspan="${5 + courseSessions.length}">لا توجد بيانات</td></tr>`}
+              </tbody>
+            </table>
+          </section>
+        `;
+      }).join('');
+
+      const printEl = document.getElementById('printArea');
+      printEl.innerHTML = sheetsHtml;
+      window.print();
+    }
+
+    function adminMarkCourseAttendance(e) {
+      e.preventDefault();
+      if (!isRealAdminSession()) return showToast('هذه الصلاحية للأدمن فقط', 'error');
+      const memberId = document.getElementById('adminAttStudentId').value;
+      const member = state.users[memberId];
+      if (!member) return showToast('اختر حساباً صحيحاً', 'warning');
+
+      if (state.courses.length === 0) return showToast('أضف المواد أولاً من الإدارة أو التنسيق', 'warning');
+      const courseSelect = document.getElementById('adminAttCourseId');
+      const dateStr = (document.getElementById('adminAttDate')?.value || formatDateOnly()).trim();
+      const courseId = (courseSelect?.value || '').trim();
+      const course = state.courses.find(c => c.id === courseId);
+      if (!course) return showToast('اختر المادة من القائمة', 'warning');
+      const courseName = course.name;
+
+      const res = recordAttendanceForUser(member, {
+        courseId,
+        courseName,
+        dateStr,
+        method: 'يدوي (أدمن)',
+        enforceDevice: false
+      });
+
+      if (res.ok) logAudit('حضور يدوي (أدمن)', `${member.name} — ${courseName} (${dateStr})`);
+      saveState();
+      renderTab();
+      if (!res.ok) return showToast(res.msg, res.type || 'info');
+      showToast(`تم تسجيل حضور ${member.name} في ${courseName} ✓`);
+    }
+
+    function deleteAttendanceLog(logId) {
+      if (!isRealAdminSession()) return showToast('هذه الصلاحية للأدمن فقط', 'error');
+      const idx = state.attendanceLogs.findIndex(x => x.id === logId);
+      if (idx === -1) return;
+      const log = state.attendanceLogs[idx];
+      state.attendanceLogs.splice(idx, 1);
+
+      const session = state.lectureSessions.find(s => s.id === log.sessionId);
+      if (session) session.presentIds = session.presentIds.filter(id => id !== log.studentId);
+
+      const course = state.courses.find(c => c.id === log.courseId);
+      if (course && course.attended > 0) course.attended -= 1;
+
+      state.qrSession.attendees = state.qrSession.attendees.filter(a => !(a.id === log.studentId && a.time === log.time));
+      state.qrSession.recordedStudentIds = (state.qrSession.recordedStudentIds || []).filter(id => id !== log.studentId);
+
+      logAudit('حذف سجل حضور', `${log.studentName} — ${log.courseName || '—'} (${log.date || ''})`);
+      saveState();
+      renderTab();
+      showToast('تم حذف سجل الحضور', 'info');
+    }
+
+    function startNewQrSession(e) {
+      e.preventDefault();
+      if (!assertRole(['admin', 'coordinator'])) return;
+      if (state.courses.length === 0) return showToast('أضف المواد أولاً من الإدارة أو التنسيق', 'warning');
+      const selectedCourseId = (document.getElementById('qrCourseSelect')?.value || '').trim();
+      const matchedCourse = state.courses.find(c => c.id === selectedCourseId || c.name === selectedCourseId);
+      if (!matchedCourse) return showToast('اختر المادة من القائمة', 'warning');
+      const courseId = matchedCourse.id;
+      const courseName = matchedCourse.name;
+      const lecSession = createLectureSession({ courseId, courseName, dateStr: formatDateOnly(), timeStr: formatTimeNow(), source: 'QR' });
+
+      state.qrSession = {
+        active: true,
+        sessionId: lecSession.id,
+        courseId,
+        courseName,
+        room: document.getElementById('qrRoomName').value.trim(),
+        startedAt: formatTimeNow(),
+        token: generateToken(),
+        prevToken: '',
+        expiresAt: Date.now() + QR_INTERVAL_SEC * 1000,
+        attendees: [],
+        usedDevices: [],
+        recordedStudentIds: [],
+        blockedAttempts: 0
+      };
+      if (matchedCourse) matchedCourse.total = (matchedCourse.total || 0) + 1;
+      logAudit('فتح جلسة QR', `${courseName} — ${state.qrSession.room}`);
+      saveState();
+      renderTab();
+      showToast('تم توليد كود الحضور ✓');
+    }
+
+    function closeQrSession() {
+      if (!assertRole(['admin', 'coordinator'])) return;
+      stopQrCamera();
+      logAudit('إغلاق جلسة QR', `${state.qrSession.courseName || '—'} (حاضرون: ${state.qrSession.attendees.length})`);
+      state.qrSession.active = false;
+      saveState();
+      renderTab();
+    }
+
+    function sanitizeExcelSheetName(name, usedNames) {
+      const cleaned = String(name || 'المادة').replace(/[:\\/?*\[\]]/g, ' ').trim() || 'المادة';
+      let base = cleaned.slice(0, 31);
+      let candidate = base;
+      let counter = 2;
+      while (usedNames.has(candidate)) {
+        const suffix = ` (${counter++})`;
+        candidate = base.slice(0, 31 - suffix.length) + suffix;
+      }
+      usedNames.add(candidate);
+      return candidate;
+    }
+
+    function exportAttendanceExcel() {
+      if (!assertRole(['admin', 'coordinator'])) return;
+      if (typeof XLSX === 'undefined') {
+        return showToast('تعذّر تحميل مكتبة Excel — تأكد من الاتصال بالإنترنت أو استخدم زر CSV', 'error');
+      }
+      const allMembers = Object.values(state.users).sort(compareMembersArabic);
+      const courses = state.courses.length > 0
+        ? state.courses
+        : Array.from(new Map(state.lectureSessions.map(s => [s.courseId, { id: s.courseId, name: s.courseName }])).values());
+
+      if (courses.length === 0 && state.lectureSessions.length === 0) {
+        return showToast('لا توجد سجلات حضور للتصدير', 'warning');
+      }
+
+      const wb = XLSX.utils.book_new();
+      wb.Workbook = { Views: [{ RTL: true }] };
+      const usedSheetNames = new Set();
+
+      courses.forEach(course => {
+        const courseSessions = getCourseSessionsSorted(course.id);
+        const header = ['#', 'الاسم', 'اسم الأب', 'الكنية', ...courseSessions.map(s => s.colLabel), 'المجموع'];
+        const aoa = [
+          [`كشف الحضور التراكمي: ${course.name}`],
+          header
+        ];
+
+        allMembers.forEach((member, i) => {
+          const nameParts = splitTripleName(member);
+          let count = 0;
+          const marks = courseSessions.map(s => {
+            const present = (s.presentIds || []).includes(member.id);
+            if (present) count++;
+            return present ? 'حاضر' : 'غائب';
+          });
+          aoa.push([i + 1, nameParts.first, nameParts.father, nameParts.last, ...marks, count]);
+        });
+
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        const sumColIdx = 4 + courseSessions.length;
+        if (courseSessions.length > 0) {
+          const startCol = XLSX.utils.encode_col(4);
+          const endCol = XLSX.utils.encode_col(3 + courseSessions.length);
+          allMembers.forEach((member, i) => {
+            const rowNum = i + 3;
+            const cellRef = XLSX.utils.encode_cell({ r: i + 2, c: sumColIdx });
+            const val = ws[cellRef] ? ws[cellRef].v : 0;
+            ws[cellRef] = { t: 'n', f: `COUNTIF(${startCol}${rowNum}:${endCol}${rowNum},"حاضر")`, v: val };
+          });
+        }
+
+        ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: header.length - 1 } }];
+        ws['!cols'] = [
+          { wch: 5 },
+          { wch: 13 },
+          { wch: 13 },
+          { wch: 15 },
+          ...courseSessions.map(() => ({ wch: 13 })),
+          { wch: 9 }
+        ];
+        ws['!views'] = [{ rightToLeft: true }];
+
+        const sheetName = sanitizeExcelSheetName(course.name, usedSheetNames);
+        XLSX.utils.book_append_sheet(wb, ws, sheetName);
+      });
+
+      XLSX.writeFile(wb, `attendance_sheets_${formatDateOnly()}.xlsx`);
+      showToast('تم تصدير ملف Excel (.xlsx) تراكمي جاهز بنجاح ✓');
+    }
+
+    function exportAttendanceCSV() {
+      if (!assertRole(['admin', 'coordinator'])) return;
+      if (state.attendanceLogs.length === 0) return showToast('لا توجد بيانات للتصدير', 'warning');
+      const headers = ['الاسم الثلاثي', 'الصفة', 'المادة', 'الوقت', 'الطريقة'];
+      const rows = state.attendanceLogs.map(a => [a.studentName, ROLE_CONFIG[a.userRole]?.label || 'طالب', a.courseName, a.time, a.method]);
+      const csv = '\uFEFF' + [headers, ...rows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `attendance_logs_${formatDateOnly()}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('تم تحميل CSV ✓');
+    }
+
+    function renderAnnouncementsManager() {
+      return `
+        <form onsubmit="addCoordinatorAnnouncement(event)" class="card p-4 space-y-3">
+          <h3 class="text-sm font-extrabold text-slate-900">إرسال إعلان أو موعد امتحان</h3>
+          <input id="annTitle" type="text" required placeholder="مثال: امتحان الفيزياء الطبية" class="field-input w-full px-3 py-2 rounded-xl text-xs" />
+          <textarea id="annBody" rows="3" required placeholder="التاريخ، القاعة، أو التفاصيل..." class="field-input w-full px-3 py-2 rounded-xl text-xs"></textarea>
+          <button type="submit" class="btn-primary w-full py-2.5 rounded-xl text-xs font-bold">نشر الإعلان</button>
+        </form>
+        ${state.announcements.length === 0 ? '' : `
+          <div class="space-y-2">
+            ${state.announcements.map(a => `
+              <div class="card p-3.5 border-r-4 border-r-amber-500">
+                <div class="flex justify-between items-start gap-2">
+                  <h4 class="text-xs font-extrabold">${esc(a.title)}</h4>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="text-[10px] text-slate-500 ltr-num">${esc(a.time)}</span>
+                    <button type="button" onclick="deleteAnnouncement('${esc(a.id)}')" class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">حذف</button>
+                  </div>
+                </div>
+                <p class="text-xs text-slate-600 mt-1">${esc(a.body)}</p>
+              </div>
+            `).join('')}
+          </div>
+        `}
+      `;
+    }
+
+    function addCoordinatorAnnouncement(e) {
+      e.preventDefault();
+      if (!assertRole(['admin', 'coordinator'])) return;
+      const actual = getActualUser();
+      state.announcements.unshift({
+        id: 'a' + Date.now(),
+        title: document.getElementById('annTitle').value.trim(),
+        body: document.getElementById('annBody').value.trim(),
+        author: actual?.name || 'الإدارة',
+        time: formatStampNow(),
+        urgent: true
+      });
+      saveState();
+      renderTab();
+      showToast('تم نشر الإعلان في الرئيسية ✓');
+    }
+
+    function deleteAnnouncement(annId) {
+      if (!assertRole(['admin', 'coordinator'])) return;
+      state.announcements = state.announcements.filter(a => a.id !== annId);
+      saveState();
+      renderTab();
+      showToast('تم حذف الإعلان', 'info');
+    }
+
+    // ==================== COORDINATOR ====================
+    function openTomorrowLectureModal() {
+      if (!assertRole(['admin', 'coordinator'])) return;
+      if (state.courses.length === 0) return showToast('أضف المواد أولاً من قسم إضافة المواد', 'warning');
+      const sel = document.getElementById('tmCourseId');
+      sel.innerHTML = state.courses.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+      document.getElementById('tmRoom').value = '';
+      document.getElementById('tmNote').value = '';
+      document.getElementById('tomorrowLectureModal').classList.remove('hidden');
+    }
+
+    function sendTomorrowLectureNotice(e) {
+      e.preventDefault();
+      if (!assertRole(['admin', 'coordinator'])) return;
+      const courseId = document.getElementById('tmCourseId').value;
+      const room = document.getElementById('tmRoom').value.trim();
+      const note = document.getElementById('tmNote').value.trim();
+      const course = state.courses.find(c => c.id === courseId);
+      if (!course || !room) return showToast('اختر المادة واكتب القاعة', 'warning');
+      const actual = getActualUser();
+      const bodyParts = [`دوام الغد في مادة ${course.name} في: ${room}.`];
+      if (note) bodyParts.push(note);
+      state.announcements.unshift({
+        id: 'a' + Date.now(),
+        title: `تنبيه الغد • ${course.name}`,
+        body: bodyParts.join(' — '),
+        author: actual?.name || 'التنسيق',
+        time: formatStampNow(),
+        urgent: true
+      });
+      saveState();
+      closeModal('tomorrowLectureModal');
+      renderTab();
+      showToast('تم إرسال التنبيه للطلاب ✓');
+    }
+
+    function renderCoordinatorOverview() {
+      return `
+        <button type="button" onclick="openTomorrowLectureModal()" class="btn-primary w-full py-3 rounded-xl text-xs font-extrabold shadow-md flex items-center justify-center gap-2">
+          <span>📣</span>
+          <span>إرسال قاعة وتوقيت الغد</span>
+        </button>
+
+        <form onsubmit="addCourseByCoordinator(event)" class="card p-4 space-y-2.5">
+          <h3 class="text-xs font-extrabold text-slate-900">إضافة المواد الدراسية (${state.courses.length})</h3>
+          <input id="cName" type="text" required placeholder="اسم المادة" class="field-input w-full px-3 py-2 rounded-xl text-xs" />
+          <button type="submit" class="btn-primary w-full py-2 rounded-xl text-xs font-bold">إضافة المادة</button>
+          ${state.courses.length === 0 ? '' : `
+            <div class="pt-1 space-y-1.5">
+              ${state.courses.map(c => `
+                <div class="surface-row px-3 py-2 rounded-xl flex items-center justify-between text-xs">
+                  <span class="font-bold text-slate-800">${esc(c.name)}</span>
+                  <button type="button" onclick="removeCourse('${esc(c.id)}')" class="text-[10px] font-bold text-rose-700 hover:underline">حذف</button>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </form>
+
+        <form onsubmit="addMaterialByCoordinator(event)" class="card p-4 space-y-2.5">
+          <h3 class="text-xs font-extrabold text-slate-900">رفع ملف لمادة</h3>
+          <select id="mCourse" required class="field-input w-full px-3 py-2 rounded-xl text-xs">
+            <option value="">اختر المادة</option>
+            ${state.courses.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}
+          </select>
+          <input id="mFile" type="file" accept=".pdf,.ppt,.pptx,.doc,.docx,.txt" class="field-input w-full px-2.5 py-1.5 rounded-xl border-dashed text-[11px]" />
+          <input id="mTitle" type="text" placeholder="عنوان الملف (اختياري إذا اخترت ملفاً)" class="field-input w-full px-3 py-2 rounded-xl text-xs" />
+          <input id="mType" type="text" value="PDF" placeholder="النوع" class="field-input w-full px-3 py-2 rounded-xl text-xs" />
+          <button type="submit" class="btn-primary w-full py-2 rounded-xl text-xs font-bold">رفع الملف</button>
+        </form>
+      `;
+    }
+
+    function addCourseByCoordinator(e) {
+      e.preventDefault();
+      if (!assertRole(['admin', 'coordinator'])) return;
+      const name = document.getElementById('cName').value.trim();
+      if (!name) return;
+      const existingCourse = state.courses.find(c => c.name.trim() === name);
+      if (existingCourse) return showToast('هذه المادة مضافة مسبقاً', 'warning');
+      const newCourseId = 'CRS-' + Date.now().toString().slice(-5);
+      let migratedCount = 0;
+      state.lectureSessions.forEach(s => {
+        if ((s.courseName || '').trim() === name) {
+          s.courseId = newCourseId;
+          migratedCount += (s.presentIds || []).length;
+        }
+      });
+      state.attendanceLogs.forEach(l => {
+        if ((l.courseName || '').trim() === name) l.courseId = newCourseId;
+      });
+      state.courses.push({ id: newCourseId, name, attended: migratedCount, total: migratedCount });
+      saveState();
+      renderTab();
+      showToast('تمت إضافة المادة ✓');
+    }
+
+    function removeCourse(courseId) {
+      if (!assertRole(['admin', 'coordinator'])) return;
+      state.courses = state.courses.filter(c => c.id !== courseId);
+      state.materials = state.materials.filter(m => m.courseId !== courseId);
+      state.lectureSessions = state.lectureSessions.filter(s => s.courseId !== courseId);
+      state.attendanceLogs = state.attendanceLogs.filter(l => l.courseId !== courseId);
+      if (state.qrSession.courseId === courseId) {
+        state.qrSession.active = false;
+        state.qrSession.attendees = [];
+        state.qrSession.recordedStudentIds = [];
+      }
+      logAudit('حذف مادة', `معرّف: ${courseId}`);
+      saveState();
+      renderTab();
+      showToast('تم حذف المادة وبياناتها المرتبطة', 'info');
+    }
+
+    function addMaterialByCoordinator(e) {
+      e.preventDefault();
+      if (!assertRole(['admin', 'coordinator'])) return;
+      const courseId = document.getElementById('mCourse').value;
+      if (!courseId) return showToast('اختر المادة أولاً', 'warning');
+      const file = document.getElementById('mFile')?.files?.[0];
+      const title = (document.getElementById('mTitle').value.trim() || file?.name || '').trim();
+      if (!title) return showToast('أدخل عنوان الملف أو اختر ملفاً', 'warning');
+      const ext = file?.name?.split('.').pop()?.toUpperCase();
+      const type = (document.getElementById('mType').value.trim() || ext || 'PDF').toUpperCase();
+      const sizeKb = file ? Math.max(1, Math.round(file.size / 1024)) : null;
+      const matId = 'm' + Date.now();
+      if (file) sessionFileUrls[matId] = URL.createObjectURL(file);
+      state.materials.unshift({ id: matId, courseId, title, type, sizeKb, hasLocalFile: Boolean(file), date: formatStampNow(), offline: false });
+      saveState();
+      renderTab();
+      showToast('تم رفع الملف وأصبح متاحاً في تبويب المواد ✓');
+    }
+
+    // ==================== ADMIN ====================
+    function adminUnbindDevice(userId) {
+      if (!isRealAdminSession()) return showToast('هذه الصلاحية للأدمن فقط', 'error');
+      const target = state.users[userId];
+      if (!target || target.role === 'admin') return;
+      target.deviceId = '';
+      target.boundAttendanceDevice = '';
+      if (target.role === 'coordinator') {
+        state.coordinatorSlots = state.coordinatorSlots.filter(s => s.userId !== userId);
+      }
+      logAudit('فك ربط جهاز', target.name);
+      saveState();
+      renderTab();
+      showToast(`تم فك ربط الجهاز عن: ${target.name}`, 'info');
+    }
+
+    function renderAdminDashboard() {
+      const usersArr = Object.values(state.users).sort(compareMembersArabic);
+      const realSession = getRealSessionUser();
+
+      const accountsListHtml = usersArr.length === 0
+        ? `<div class="p-4 text-center text-xs text-slate-500">لا توجد حسابات بعد.</div>`
+        : usersArr.map(u => {
+            const isSelf = realSession && u.id === realSession.id;
+            const roleLabel = ROLE_CONFIG[u.role]?.label || '';
+            const hasBoundDevice = u.role !== 'admin' && Boolean(u.deviceId || u.boundAttendanceDevice || findCoordinatorSlotByUser(u.id));
+            return `
+              <div class="surface-row p-3 rounded-xl flex items-center justify-between gap-2 text-xs">
+                <div class="min-w-0">
+                  <div class="font-extrabold text-slate-900 truncate">${esc(u.name)} <span class="text-[10px] font-bold text-[#0F3D5E]">${esc(roleLabel)}</span></div>
+                  <div class="text-[10px] text-slate-500 ltr-num truncate">${esc(u.id)}</div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${(!isSelf && hasBoundDevice) ? `<button type="button" onclick="adminUnbindDevice('${esc(u.id)}')" class="px-2 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">فك الربط</button>` : ''}
+                  ${isSelf
+                    ? `<span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 text-[10px] font-bold">حسابك</span>`
+                    : `<button type="button" onclick="adminImpersonateUser('${esc(u.id)}')" class="btn-primary px-3 py-1.5 rounded-lg text-[11px] font-bold">دخول</button>`}
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      return `
+        <div class="card p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold text-slate-900">الحسابات (${usersArr.length})</h3>
+            <span class="text-[10px] font-bold text-slate-500">إدارة مباشرة</span>
+          </div>
+          <div class="space-y-2 max-h-64 overflow-y-auto">${accountsListHtml}</div>
+        </div>
+
+        <form onsubmit="addStaffUser(event)" class="card p-4 space-y-2.5">
+          <h3 class="text-xs font-extrabold text-slate-900">فتح حساب جديد</h3>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="uId" type="text" required minlength="7" placeholder="الرقم الجامعي (7+)" class="field-input ltr-num px-3 py-2 rounded-xl text-xs text-right" />
+            <select id="uRole" class="field-input px-3 py-2 rounded-xl text-xs">
+              <option value="coordinator">تنسيق</option>
+              <option value="student">طالب</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+        <input id="uFirstName" type="text" required oninput="enforceArabicInput(this)" placeholder="الاسم" class="field-input w-full px-2.5 py-2 rounded-xl text-xs" />
+        <input id="uFatherName" type="text" required oninput="enforceArabicInput(this)" placeholder="اسم الأب" class="field-input w-full px-2.5 py-2 rounded-xl text-xs" />
+        <input id="uLastName" type="text" required oninput="enforceArabicInput(this)" placeholder="الكنية" class="field-input w-full px-2.5 py-2 rounded-xl text-xs" />
+      </div>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="uFaculty" required class="field-input px-3 py-2 rounded-xl text-xs"></select>
+            <input id="uPass" type="password" required minlength="4" placeholder="كلمة السر" class="field-input ltr-num px-3 py-2 rounded-xl text-xs text-right" />
+          </div>
+          <button type="submit" class="btn-primary w-full py-2.5 rounded-xl text-xs font-bold">إنشاء الحساب</button>
+        </form>
+
+        <form onsubmit="addCourseByCoordinator(event)" class="card p-4 space-y-2.5">
+          <h3 class="text-xs font-extrabold text-slate-900">إضافة المواد الدراسية (${state.courses.length})</h3>
+          <input id="cName" type="text" required placeholder="اسم المادة" class="field-input w-full px-3 py-2 rounded-xl text-xs" />
+          <button type="submit" class="btn-primary w-full py-2 rounded-xl text-xs font-bold">إضافة المادة</button>
+          ${state.courses.length === 0 ? '' : `
+            <div class="pt-1 space-y-1.5">
+              ${state.courses.map(c => `
+                <div class="surface-row px-3 py-2 rounded-xl flex items-center justify-between text-xs">
+                  <span class="font-bold text-slate-800">${esc(c.name)}</span>
+                  <button type="button" onclick="removeCourse('${esc(c.id)}')" class="text-[10px] font-bold text-rose-700 hover:underline">حذف</button>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </form>
+
+        ${isRealAdminSession() ? `
+          <div class="card p-4 space-y-2.5 border-r-4 border-r-amber-500">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold text-slate-900">🛡️ سجل التدقيق (للأدمن فقط)</h3>
+              <span class="text-[10px] font-bold text-slate-500 ltr-num">${(state.auditLogs || []).length}</span>
+            </div>
+            ${(state.auditLogs || []).length === 0
+              ? `<div class="text-xs text-slate-500 py-2">لا توجد عمليات مسجّلة بعد.</div>`
+              : `<div class="space-y-1.5 max-h-60 overflow-y-auto">
+                  ${state.auditLogs.slice(0, 50).map(a => `
+                    <div class="surface-row p-2.5 rounded-xl text-[11px] space-y-0.5">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-extrabold text-[#0F3D5E]">${esc(a.action)}</span>
+                        <span class="text-[10px] text-slate-400 ltr-num">${esc(a.time)}</span>
+                      </div>
+                      ${a.details ? `<div class="text-slate-700">${esc(a.details)}</div>` : ''}
+                      <div class="text-[10px] text-slate-500">بواسطة: <strong>${esc(a.actor)}</strong> (${esc(a.actorRole)}) • <span class="ltr-num">${esc(a.device)}</span></div>
+                    </div>
+                  `).join('')}
+                </div>`}
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function addStaffUser(e) {
+      e.preventDefault();
+      if (!isRealAdminSession()) return showToast('غير مصرح', 'error');
+      const id = document.getElementById('uId').value.trim().toUpperCase();
+      if (!isValidUniversityId(id)) return showToast('الرقم الجامعي يجب أن يكون 7 خانات على الأقل', 'error');
+      if (state.users[id]) return showToast('هذا الرقم الجامعي مستخدم مسبقاً', 'warning');
+      const fIn = document.getElementById('uFirstName');
+      const faIn = document.getElementById('uFatherName');
+      const lIn = document.getElementById('uLastName');
+      [fIn, faIn, lIn].forEach(enforceArabicInput);
+      const firstName = fIn.value.trim();
+      const fatherName = faIn.value.trim();
+      const lastName = lIn.value.trim();
+      if (!isArabicNamePart(firstName) || !isArabicNamePart(fatherName) || !isArabicNamePart(lastName)) {
+        return showToast('يرجى إدخال الاسم واسم الأب والكنية باللغة العربية', 'error');
+      }
+      const name = `${firstName} ${fatherName} ${lastName}`;
+      const role = document.getElementById('uRole').value;
+      if (!['coordinator', 'student'].includes(role)) return showToast('دور غير مسموح', 'error');
+      state.users[id] = { id, pass: document.getElementById('uPass').value.trim(), name, firstName, fatherName, lastName, role, faculty: document.getElementById('uFaculty').value, deviceId: '', boundAttendanceDevice: '', status: 'verified' };
+      saveState();
+      renderTab();
+      showToast('تم فتح الحساب ✓');
+    }
+
+    function renderApprovalsList() {
+      if (state.pendingAccounts.length === 0) return `<div class="card p-8 text-center text-sm font-bold text-slate-500">لا توجد طلبات معلّقة ✓</div>`;
+      return `
+        <h3 class="text-sm font-extrabold text-slate-800 px-1">طلبات التفعيل</h3>
+        <div class="space-y-2.5">
+          ${state.pendingAccounts.map((p, idx) => `
+            <div class="card p-3.5">
+              <div class="flex justify-between"><div><h4 class="text-xs font-extrabold text-slate-900">${esc(p.name)}</h4><div class="text-[11px] text-slate-500 ltr-num">${esc(p.id)}</div></div><span class="text-[10px] text-slate-400 ltr-num">${esc(p.date)}</span></div>
+              <div class="flex gap-2 mt-3">
+                <button type="button" onclick="resolvePending(${idx}, true)" class="flex-1 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">موافقة</button>
+                <button type="button" onclick="resolvePending(${idx}, false)" class="flex-1 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">رفض</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function resolvePending(idx, approved) {
+      if (!assertRole(['admin', 'coordinator'])) return;
+      if (idx < 0 || idx >= state.pendingAccounts.length) return;
+      const item = state.pendingAccounts.splice(idx, 1)[0];
+      if (approved && item) {
+        if (state.users[item.id]) {
+          showToast(`الرقم ${item.id} مسجّل مسبقاً`, 'warning');
+        } else {
+          const np = splitTripleName(item);
+          state.users[item.id] = { id: item.id, pass: item.pass || '1234', name: item.name, firstName: np.first, fatherName: np.father, lastName: np.last, role: item.role || 'student', faculty: item.faculty || DEPARTMENT_OPTIONS[0], deviceId: '', boundAttendanceDevice: '', status: 'verified' };
+        }
+      }
+      if (item) logAudit(approved ? 'قبول طلب تفعيل' : 'رفض طلب تفعيل', item.name);
+      saveState();
+      const roleView = getEffectiveRoleView();
+      if (roleView) renderBottomNav(roleView);
+      renderTab();
+      showToast(approved ? `تم تفعيل ${item.name} ✓` : `تم رفض ${item.name}`, approved ? 'success' : 'info');
+    }
+
+    function openDigitalCard() {
+      const user = getActualUser();
+      if (!user) return;
+      const qrPayload = `DU-ACC|${user.id}|${user.role}`;
+      document.getElementById('cardAvatar').textContent = user.name.trim()[0] || 'م';
+      document.getElementById('cardName').textContent = user.name;
+      document.getElementById('cardFaculty').textContent = user.faculty;
+      document.getElementById('cardId').textContent = user.id;
+      document.getElementById('cardQrCodeLabel').textContent = qrPayload;
+      document.getElementById('digitalCardModal').classList.remove('hidden');
+      drawVisualQR(document.getElementById('idCardQrCanvas'), qrPayload);
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function closeModalOnBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
+
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === STORAGE_KEY) {
+        state = loadState();
+        if (!document.getElementById('mainApp').classList.contains('hidden')) {
+          const roleView = getEffectiveRoleView();
+          if (roleView) renderBottomNav(roleView);
+          renderTab();
+        }
+      } else if (ev.key === THEME_STORAGE_KEY) {
+        applyThemeMode(getSavedTheme());
+      }
+    });
+
+    function renderInitialScreen() {
+      const hasUsers = state.setupCompleted || Object.keys(state.users).length > 0;
+      document.getElementById('setupScreen').classList.add('hidden');
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('mainApp').classList.add('hidden');
+      if (!hasUsers) document.getElementById('setupScreen').classList.remove('hidden');
+      else if (state.currentUser && state.users[state.currentUser]) enterApp();
+      else document.getElementById('loginScreen').classList.remove('hidden');
+    }
+
+    function applyRemoteSharedState(remote) {
+      if (!remote || typeof remote !== 'object') return;
+      isRemoteUpdating = true;
+      const localSess = loadLocalSession() || {
+        currentUser: state.currentUser,
+        adminImpersonatingId: state.adminImpersonatingId,
+        activeRoleView: state.activeRoleView,
+        activeTab: state.activeTab
+      };
+      const cleanedUsers = {};
+      Object.values(remote.users || {}).forEach(u => {
+        if (u && u.role !== 'doctor') cleanedUsers[u.id] = u;
+      });
+      state = {
+        ...JSON.parse(JSON.stringify(emptyState)),
+        ...remote,
+        users: cleanedUsers,
+        lectureSessions: Array.isArray(remote.lectureSessions) ? remote.lectureSessions : [],
+        attendanceLogs: Array.isArray(remote.attendanceLogs) ? remote.attendanceLogs : [],
+        auditLogs: Array.isArray(remote.auditLogs) ? remote.auditLogs : [],
+        courses: Array.isArray(remote.courses) ? remote.courses : [],
+        materials: Array.isArray(remote.materials) ? remote.materials : [],
+        announcements: Array.isArray(remote.announcements) ? remote.announcements : [],
+        pendingAccounts: Array.isArray(remote.pendingAccounts) ? remote.pendingAccounts : [],
+        coordinatorSlots: Array.isArray(remote.coordinatorSlots) ? remote.coordinatorSlots : [],
+        adminSlot: { ...JSON.parse(JSON.stringify(emptyState.adminSlot)), ...(remote.adminSlot || {}) },
+        qrSession: { ...JSON.parse(JSON.stringify(emptyState.qrSession)), ...(remote.qrSession || {}) },
+        currentUser: localSess.currentUser && cleanedUsers[localSess.currentUser] ? localSess.currentUser : null,
+        adminImpersonatingId: localSess.adminImpersonatingId && cleanedUsers[localSess.adminImpersonatingId] ? localSess.adminImpersonatingId : null,
+        activeRoleView: localSess.activeRoleView || null,
+        activeTab: localSess.activeTab || 'home'
+      };
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (!document.getElementById('mainApp').classList.contains('hidden') && state.currentUser) {
+        const rv = getEffectiveRoleView();
+        if (rv) renderBottomNav(rv);
+        renderTab();
+      } else {
+        renderInitialScreen();
+      }
+      isRemoteUpdating = false;
+    }
+
+    function initFirebaseSync() {
+      if (!isFirebaseConfigured()) {
+        renderInitialScreen();
+        return;
+      }
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+        fbRef = firebase.database().ref(`${FIRESTORE_COLLECTION}/${FIRESTORE_DOC_ID}`);
+        fbRef.on('value', snap => {
+          const val = snap.val();
+          if (val) {
+            applyRemoteSharedState(val);
+          } else {
+            renderInitialScreen();
+          }
+        }, err => {
+          console.warn('Realtime DB sync error:', err);
+          renderInitialScreen();
+          showToast('تعذّر الاتصال بقاعدة البيانات — تأكّد من قواعد الأمان (Rules)', 'warning');
+        });
+      } catch (err) {
+        console.warn('Firebase init error:', err);
+        renderInitialScreen();
+      }
+    }
+
+    applyThemeMode(getSavedTheme());
+    populateDepartmentSelects();
+    initFirebaseSync();
+  </script>
+</body>
+</html>
